@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from './components/app/AppHeader.vue'
 import AppNavigation from './components/app/AppNavigation.vue'
@@ -19,6 +19,7 @@ import {
     type RatingMode,
 } from './core/rating/calculator'
 import { createScoreFilters } from './core/score/filter'
+import { runViewTransition, supportsViewTransition } from './core/viewTransition'
 import { navigation, type Page } from './navigation'
 import B30Page from './pages/B30Page.vue'
 import HomePage from './pages/HomePage.vue'
@@ -93,18 +94,35 @@ function uploadFiles(files: File[]) {
         void excel.value?.importFile(workbooks[0]!)
     } else ocr.value?.start(files)
 }
-function readHash() {
+function pageFromHash(): Page {
     const id = location.hash.slice(1)
-    page.value = navigation.some((item) => item.id === id)
-        ? (id as Page)
-        : 'home'
+    return navigation.some((item) => item.id === id) ? (id as Page) : 'home'
+}
+function readHash() {
+    page.value = pageFromHash()
+}
+// 切页时正文按导航方向滑入，标题原地延续，侧栏与顶栏不动
+async function navigateFromHash() {
+    const target = pageFromHash()
+    if (target === page.value) return
+    const order = navigation.map((item) => item.id)
+    const forward = order.indexOf(target) > order.indexOf(page.value)
+    document.documentElement.dataset.pageDirection = forward ? 'forward' : 'back'
+    if (!supportsViewTransition()) {
+        page.value = target
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+    }
+    await runViewTransition(() => {
+        page.value = target
+        window.scrollTo({ top: 0 })
+    })
 }
 onMounted(() => {
     readHash()
-    window.addEventListener('hashchange', readHash)
+    window.addEventListener('hashchange', navigateFromHash)
 })
-onUnmounted(() => window.removeEventListener('hashchange', readHash))
-watch(page, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
 </script>
 
 <template>
