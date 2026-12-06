@@ -21,9 +21,24 @@
     transform-origin: left center;
     transition: transform var(--motion-progress, 400ms) var(--motion-ease-out);
 }
+/* 共享元素过渡：曲目行展开为详情弹窗时，封面与标题变形移位，其余内容直接切换 */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(*) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
 @media (--mobile) {
     .notice-motion-enter-from,
     .notice-motion-leave-to { transform: translateY(-16px); }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation-duration: 450ms; }
 }
 @media (prefers-reduced-motion: reduce) {
     .card-motion-enter-active, .card-motion-leave-active,
@@ -31,4 +46,7 @@
     .animated-progress-fill { transition: none; }
     .card-motion-enter-from, .card-motion-leave-to,
     .notice-motion-enter-from, .notice-motion-leave-to { transform: none; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation-duration: 0.01ms; }
 }
