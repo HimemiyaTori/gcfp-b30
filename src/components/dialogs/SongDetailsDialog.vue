@@ -13,6 +13,7 @@ import {
     songService,
 } from '../../core/song/songService'
 import { songCategories } from '../../data/categories'
+import { activeSharedChartId, dialogSharedName, runViewTransition } from '../../core/viewTransition'
 import type { ScoreRow } from '../../db/models'
 import ScoreTable from '../ScoreTable.vue'
 import SongCover from '../SongCover.vue'
@@ -93,14 +94,29 @@ function closeOnOutside(event: MouseEvent) {
         clientY < bounds.top ||
         clientY > bounds.bottom
     )
-        element.close()
+        void closeWithTransition()
 }
-function open(row: { songId: string; mode: string }) {
-    songId.value = row.songId
-    mode.value = row.mode
-    notesOpen.value = false
-    active.value = true
-    if (!dialog.value?.open) dialog.value?.showModal()
+async function open(row: { songId: string; mode: string; chartId?: string }) {
+    if (dialog.value?.open && row.songId === songId.value && row.mode === mode.value) return
+    await runViewTransition(() => {
+        songId.value = row.songId
+        mode.value = row.mode
+        notesOpen.value = false
+        active.value = true
+        if (row.chartId) activeSharedChartId.value = row.chartId
+        if (!dialog.value?.open) dialog.value?.showModal()
+    })
+}
+async function closeWithTransition() {
+    if (!dialog.value?.open) return
+    await runViewTransition(() => {
+        activeSharedChartId.value = null
+        dialog.value?.close()
+    })
+}
+function onClosed() {
+    active.value = false
+    activeSharedChartId.value = null
 }
 defineExpose({ open })
 </script>
@@ -110,7 +126,8 @@ defineExpose({ open })
         class="editor-dialog song-dialog"
         aria-labelledby="song-details-title"
         @click="closeOnOutside"
-        @close="active = false"
+        @cancel.prevent="closeWithTransition"
+        @close="onClosed"
     >
         <template v-if="song && active">
             <div class="between">
@@ -118,15 +135,15 @@ defineExpose({ open })
                 <button
                     class="icon-button"
                     :aria-label="t('song.close')"
-                    @click="dialog?.close()"
+                    @click="closeWithTransition"
                 >
                     <X :size="20" />
                 </button>
             </div>
             <div class="song-identity">
-                <SongCover :src="song.coverSourceUrl" :size="110" />
+                <SongCover :src="song.coverSourceUrl" :size="110" :transition-name="dialogSharedName('cover')" />
                 <div>
-                    <h3>{{ getSongTitle(song, songLanguage) }}</h3>
+                    <h3 :style="{ 'view-transition-name': dialogSharedName('title') }">{{ getSongTitle(song, songLanguage) }}</h3>
                     <p>{{ getSongArtist(song, songLanguage) }}</p>
                 </div>
             </div>

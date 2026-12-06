@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { songLanguage } from '../composables/useSettings'
 import { MOBILE_MEDIA_QUERY } from '../breakpoints'
 import { isPlayedChart, type ChartListRow, type UnplayedChartRow } from '../core/score/catalog'
+import { rowSharedName } from '../core/viewTransition'
 import { getRankByScore } from '../core/rating/rank'
 import { formatDisplayDate } from '../core/dateTime'
 import type { ScoreTableSort, ScoreTableSortKey } from '../core/scoreSort'
@@ -169,9 +170,9 @@ async function changePage(page: number) {
                     </td>
                     <td class="song-column">
                         <button type="button" class="row gap-3 song-link" @click="$emit('song', s)">
-                            <SongCover :src="s.coverSourceUrl" />
+                            <SongCover :src="s.coverSourceUrl" :transition-name="rowSharedName('cover', s.chartId)" />
                             <div class="song-copy">
-                                <strong>{{ s[songLanguage] }}</strong
+                                <strong :style="{ 'view-transition-name': rowSharedName('title', s.chartId) }">{{ s[songLanguage] }}</strong
                                 ><small :title="s.artist">{{ s.artist }}</small>
                             </div>
                         </button>
@@ -242,9 +243,9 @@ async function changePage(page: number) {
                         <b class="level">{{ s.level }}</b>
                     </div>
                     <button v-else type="button" class="score-card-song" @click="emit('song', s)">
-                        <SongCover :src="s.coverSourceUrl" :size="44" />
+                        <SongCover :src="s.coverSourceUrl" :size="44" :transition-name="rowSharedName('cover', s.chartId)" />
                         <span class="score-card-copy">
-                            <strong>{{ s[songLanguage] }}</strong>
+                            <strong :style="{ 'view-transition-name': rowSharedName('title', s.chartId) }">{{ s[songLanguage] }}</strong>
                             <span class="score-card-chart">
                                 <span class="difficulty" :class="s.difficulty.toLowerCase()">{{ s.difficulty }}</span>
                                 <b class="level">{{ s.level }}</b>
