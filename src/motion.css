@@ -21,9 +21,37 @@
     transform-origin: left center;
     transition: transform var(--motion-progress, 400ms) var(--motion-ease-out);
 }
+/* 页面切换：标题原地延续，正文按导航方向滑入，侧栏与顶栏不动 */
+main { view-transition-name: page-content }
+.page-heading h1 { view-transition-name: page-title }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none }
+::view-transition-group(page-content),
+::view-transition-group(page-title) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+::view-transition-old(page-title) { animation: page-title-out 350ms cubic-bezier(.32, .72, 0, 1) }
+::view-transition-new(page-title) { animation: page-title-in 350ms cubic-bezier(.32, .72, 0, 1) }
+::view-transition-old(page-content) { animation: page-content-out-forward 350ms cubic-bezier(.32, .72, 0, 1) }
+::view-transition-new(page-content) { animation: page-content-in-forward 350ms cubic-bezier(.32, .72, 0, 1) }
+[data-page-direction='back']::view-transition-old(page-content) { animation-name: page-content-out-back }
+[data-page-direction='back']::view-transition-new(page-content) { animation-name: page-content-in-back }
+@keyframes page-title-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes page-title-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes page-content-out-forward { from { opacity: 1; transform: translateX(0) } to { opacity: 0; transform: translateX(-24px) } }
+@keyframes page-content-in-forward { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: translateX(0) } }
+@keyframes page-content-out-back { from { opacity: 1; transform: translateX(0) } to { opacity: 0; transform: translateX(24px) } }
+@keyframes page-content-in-back { from { opacity: 0; transform: translateX(-24px) } to { opacity: 1; transform: translateX(0) } }
 @media (--mobile) {
     .notice-motion-enter-from,
     .notice-motion-leave-to { transform: translateY(-16px); }
+    ::view-transition-group(page-content),
+    ::view-transition-group(page-title),
+    ::view-transition-old(page-title),
+    ::view-transition-new(page-title),
+    ::view-transition-old(page-content),
+    ::view-transition-new(page-content) { animation-duration: 450ms }
 }
 @media (prefers-reduced-motion: reduce) {
     .card-motion-enter-active, .card-motion-leave-active,
@@ -31,4 +59,7 @@
     .animated-progress-fill { transition: none; }
     .card-motion-enter-from, .card-motion-leave-to,
     .notice-motion-enter-from, .notice-motion-leave-to { transform: none; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation-duration: 0.01ms }
 }
