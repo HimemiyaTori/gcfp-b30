@@ -1,8 +1,5 @@
 # Groove Archive · FP 成绩管理
 
-![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
-![Vue 3](https://img.shields.io/badge/Vue-3.5-42b883.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6.svg)
 ![Songs: 132](https://img.shields.io/badge/Songs-132-19cbea.svg)
 ![Charts: 1056](https://img.shields.io/badge/Charts-1056-19cbea.svg)
 
@@ -12,38 +9,30 @@ Groove Archive is a score manager for Groove Coaster: Future Performers on Ninte
 
 ## 在线使用
 
-有两个部署，功能不一样：
+有两个部署，功能存在区别：
 
-| 部署 | 地址 | 说明 |
-| --- | --- | --- |
-| GitHub Pages | https://himemiyatori.github.io/gcfp-b30/ | 纯本地版：成绩只存在当前浏览器，不绑定账号、不读相册 |
-| sakuya39.me | https://sakuya39.me/ | 完整版：多了 Nintendo 账号绑定、自动从 Switch 相册拉取截图识别录入；账号系统（跨设备同步）正在开发中 |
+| 部署         | 地址                                     | 说明                                                                                                 |
+| ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| GitHub Pages | https://himemiyatori.github.io/gcfp-b30/ | 纯本地版：成绩只存在当前浏览器，不绑定账号                                                           |
+| Cloudflare   | https://sakuya39.me/                     | 完整版：多了 Nintendo 账号绑定、自动从 Switch 相册拉取截图识别录入；账号系统（跨设备同步）正在开发中 |
 
 ## 功能
 
-- **截图识别录入**：16:9 结算页、选曲页截图批量上传，浏览器内 OCR（PaddleOCR）识别后直接入库，每批最多 60 张，每张不超过 20 MiB
-- **B30 与 Rating**：BASIC / ADVANCED 各取前 30 张谱面，自动计算 Groove Rating 和 Floor
+- **截图识别录入**：结算页、选曲页截图批量上传，浏览器内 OCR（PaddleOCR）识别后直接入库
+- **B30 与 Rating**：BASIC / ADVANCED 各取前 30 张谱面，自动计算 Groove Rating、Floor、平均等级与 rating
 - **历史与趋势**：每条成绩保留历史，Rating 按日 / 月 / 年展示趋势
 - **Excel 导入导出**：在设置页下载模板，填分后批量导入；成绩可导出备份
 - **曲库查询**：按曲名、歌手、别名搜索，按模式、难度和分类筛选
-- **多语言**：简体中文、繁體中文、日本語、English，首次访问按浏览器语言自动匹配
+- **多语言**：简体中文、繁體中文、日本語、English 均已支持
 - **Nintendo 相册同步（仅 sakuya39.me）**：绑定 Nintendo 账号后，从 Switch 相册自动拉取截图识别录入
 - **账号系统（仅 sakuya39.me，开发中）**：跨设备同步成绩，尚未开放
-- **本地存储（GitHub Pages 版）**：成绩保存在当前浏览器（IndexedDB），无需注册账号；清除站点数据会删除成绩
-
-## 快速开始
-
-直接使用在线版即可，无需安装。想只用本地版就打开 GitHub Pages，想自动拉相册就打开 sakuya39.me。
-
-使用方法：
-
-1. 在首页上传结算截图，或下载 Excel 模板填好分数后导入
-2. 在成绩管理页查看、编辑成绩
-3. 在 B30 页查看前 30 强和 Rating
+- **本地存储**：成绩保存在当前浏览器（IndexedDB），无需注册账号；清除站点数据会删除成绩
 
 ## 曲库
 
-曲库位于 `src/data/songs.json`，共 132 首歌、1056 张谱面，覆盖到 Ver.1.0.15（2026-11-05 免费更新），物量数据已全部补齐。Song ID 分配后不变，Chart ID 为 `{songId}-{mode}-{difficulty}`。
+曲库（src/data/songs.json）随本项目以 GPL-3.0 开源，可以自由使用、修改和再分发，但请注明来源：Groove Archive（[HimemiyaTori/gcfp-b30](https://github.com/HimemiyaTori/gcfp-b30)）。
+
+曲库位于 `src/data/songs.json`，共 132 首歌、1056 张谱面，覆盖到 Ver.1.0.15（2026-11-05 免费更新），部分物量数据存在缺失（值为 null）。Chart ID 为 `{songId}-{mode}-{difficulty}`。
 
 曲库变更须递增 `src/data/metadata.json` 中的 `songLibraryVersion`，Rating 规则变更须递增 `ratingRuleVersion`。曲库维护方法见 [使用与开发手册](docs/usage.md)。
 
