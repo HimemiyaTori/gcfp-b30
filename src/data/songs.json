@@ -14678,5 +14678,433 @@
                 }
             }
         }
+    },
+    {
+        "id": "133",
+        "title": {
+            "ja": "Got revue for u."
+        },
+        "artist": {
+            "ja": "E.G.G."
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_095.webp",
+        "bpm": 0,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "134",
+        "title": {
+            "ja": "七色魂祭歌"
+        },
+        "artist": {
+            "ja": "リンカ(CV: 豊田萌絵) feat. MASAKI(ZUNTATA)"
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_096.webp",
+        "bpm": 0,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "135",
+        "title": {
+            "ja": "Thunder&Blizzard"
+        },
+        "artist": {
+            "ja": "MASAKI(ZUNTATA)"
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_097.webp",
+        "bpm": 0,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "136",
+        "title": {
+            "ja": "Extreme Begin"
+        },
+        "artist": {
+            "ja": "COSIO"
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_098.webp",
+        "bpm": 0,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
     }
 ]

@@ -1,7 +1,7 @@
 # Groove Archive · FP 成绩管理
 
-![Songs: 132](https://img.shields.io/badge/Songs-132-19cbea.svg)
-![Charts: 1056](https://img.shields.io/badge/Charts-1056-19cbea.svg)
+![Songs: 136](https://img.shields.io/badge/Songs-136-19cbea.svg)
+![Charts: 1088](https://img.shields.io/badge/Charts-1088-19cbea.svg)
 
 Groove Archive 是《Groove Coaster: Future Performers》（Nintendo Switch）的成绩管理工具：上传结算截图或 Excel，自动记录成绩、计算 B30 与 Groove Rating，并按时间记录进步。
 
@@ -32,7 +32,7 @@ Groove Archive is a score manager for Groove Coaster: Future Performers on Ninte
 
 曲库（src/data/songs.json）随本项目以 GPL-3.0 开源，可以自由使用、修改和再分发，但请注明来源：Groove Archive（[HimemiyaTori/gcfp-b30](https://github.com/HimemiyaTori/gcfp-b30)）。
 
-曲库位于 `src/data/songs.json`，共 132 首歌、1056 张谱面，覆盖到 Ver.1.0.15（2026-11-05 免费更新），部分物量数据存在缺失（值为 null）。Chart ID 为 `{songId}-{mode}-{difficulty}`。
+曲库位于 `src/data/songs.json`，共 136 首歌、1088 张谱面，覆盖到 Ver.1.0.16（2026-12-17 免费更新），部分物量数据存在缺失（值为 null）。Chart ID 为 `{songId}-{mode}-{difficulty}`。
 
 曲库变更须递增 `src/data/metadata.json` 中的 `songLibraryVersion`，Rating 规则变更须递增 `ratingRuleVersion`。曲库维护方法见 [使用与开发手册](docs/usage.md)。
 
