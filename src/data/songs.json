@@ -15106,5 +15106,754 @@
                 }
             }
         }
+    },
+    {
+        "id": "137",
+        "title": {
+            "ja": "Bonetrousle"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 2,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 8,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 11.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "138",
+        "title": {
+            "ja": "華麗なる死闘"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "139",
+        "title": {
+            "ja": "アズゴア"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "140",
+        "title": {
+            "ja": "夢と希望"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "141",
+        "title": {
+            "ja": "本物のヒーローとの戦い"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "142",
+        "title": {
+            "ja": "MEGALOVANIA"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
+    },
+    {
+        "id": "143",
+        "title": {
+            "ja": "アマルガム True Lab REMIX"
+        },
+        "artist": {
+            "ja": "Toby Fox, Arranged by Tsuchiya Shohei"
+        },
+        "coverSourceUrl": "",
+        "bpm": 0,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 2,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 6,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 9,
+                    "combo": null,
+                    "special": null
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
+                },
+                "basic": {
+                    "level": 0.5,
+                    "combo": null,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 13,
+                    "combo": null,
+                    "special": null
+                }
+            }
+        }
     }
 ]
