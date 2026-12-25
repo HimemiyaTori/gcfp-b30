@@ -15115,7 +15115,7 @@
         "artist": {
             "ja": "Toby Fox"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/wwp/undertale/bonetrousle/jacket.webp",
         "bpm": 150,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
@@ -15222,7 +15222,7 @@
         "artist": {
             "ja": "Toby Fox"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/wwp/undertale/death-by-glamour/jacket.webp",
         "bpm": 148,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
@@ -15329,7 +15329,7 @@
         "artist": {
             "ja": "Toby Fox"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/wwp/undertale/asgore/jacket.webp",
         "bpm": 229.688,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
@@ -15436,7 +15436,7 @@
         "artist": {
             "ja": "Toby Fox"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://raw.githubusercontent.com/HimemiyaTori/gcfp-b30/main/public/cover-src/140-yume-to-kibou.webp",
         "bpm": 178,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
@@ -15543,7 +15543,7 @@
         "artist": {
             "ja": "Toby Fox"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://raw.githubusercontent.com/HimemiyaTori/gcfp-b30/main/public/cover-src/141-honmono-no-hero.webp",
         "bpm": 150,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
@@ -15650,7 +15650,7 @@
         "artist": {
             "ja": "Toby Fox"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/wwp/undertale/megalovania/jacket.webp",
         "bpm": 240,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
@@ -15757,7 +15757,7 @@
         "artist": {
             "ja": "Toby Fox, Arranged by Tsuchiya Shohei"
         },
-        "coverSourceUrl": "",
+        "coverSourceUrl": "https://raw.githubusercontent.com/HimemiyaTori/gcfp-b30/main/public/cover-src/143-amalgam.webp",
         "bpm": 179,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
