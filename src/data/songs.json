@@ -14688,7 +14688,7 @@
             "ja": "E.G.G."
         },
         "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_095.webp",
-        "bpm": 0,
+        "bpm": 266,
         "genre": "original",
         "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
         "charts": {
@@ -14705,14 +14705,14 @@
                     "leftRightArrow": null
                 },
                 "basic": {
-                    "level": 0.5,
+                    "level": 6,
                     "combo": null,
-                    "special": null
+                    "special": 71
                 },
                 "advanced": {
-                    "level": 0.5,
-                    "combo": null,
-                    "special": null
+                    "level": 6,
+                    "combo": 594,
+                    "special": 71
                 }
             },
             "normal": {
@@ -14728,14 +14728,14 @@
                     "leftRightArrow": null
                 },
                 "basic": {
-                    "level": 0.5,
+                    "level": 10,
                     "combo": null,
-                    "special": null
+                    "special": 105
                 },
                 "advanced": {
-                    "level": 0.5,
-                    "combo": null,
-                    "special": null
+                    "level": 9,
+                    "combo": 617,
+                    "special": 105
                 }
             },
             "hard": {
@@ -14751,14 +14751,14 @@
                     "leftRightArrow": null
                 },
                 "basic": {
-                    "level": 0.5,
+                    "level": 12.5,
                     "combo": null,
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
-                    "combo": null,
-                    "special": null
+                    "level": 13,
+                    "combo": 826,
+                    "special": 105
                 }
             },
             "master": {
@@ -14774,14 +14774,14 @@
                     "leftRightArrow": null
                 },
                 "basic": {
-                    "level": 0.5,
+                    "level": 14,
                     "combo": null,
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
-                    "combo": null,
-                    "special": null
+                    "level": 14.5,
+                    "combo": 1061,
+                    "special": 168
                 }
             }
         }
@@ -15116,7 +15116,7 @@
             "ja": "Toby Fox"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 150,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
@@ -15223,7 +15223,7 @@
             "ja": "Toby Fox"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 148,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
@@ -15245,7 +15245,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 3,
                     "combo": null,
                     "special": null
                 }
@@ -15268,7 +15268,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 7,
                     "combo": null,
                     "special": null
                 }
@@ -15291,7 +15291,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 9,
                     "combo": null,
                     "special": null
                 }
@@ -15314,7 +15314,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 12.5,
                     "combo": null,
                     "special": null
                 }
@@ -15330,7 +15330,7 @@
             "ja": "Toby Fox"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 230,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
@@ -15352,7 +15352,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 4,
                     "combo": null,
                     "special": null
                 }
@@ -15375,7 +15375,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 7,
                     "combo": null,
                     "special": null
                 }
@@ -15398,7 +15398,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 11,
                     "combo": null,
                     "special": null
                 }
@@ -15421,7 +15421,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 13.5,
                     "combo": null,
                     "special": null
                 }
@@ -15437,7 +15437,7 @@
             "ja": "Toby Fox"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 178,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
@@ -15459,7 +15459,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 3,
                     "combo": null,
                     "special": null
                 }
@@ -15482,7 +15482,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 6,
                     "combo": null,
                     "special": null
                 }
@@ -15505,7 +15505,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 9,
                     "combo": null,
                     "special": null
                 }
@@ -15528,7 +15528,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 12,
                     "combo": null,
                     "special": null
                 }
@@ -15544,7 +15544,7 @@
             "ja": "Toby Fox"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 150,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
@@ -15566,7 +15566,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 3,
                     "combo": null,
                     "special": null
                 }
@@ -15589,7 +15589,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 8,
                     "combo": null,
                     "special": null
                 }
@@ -15612,7 +15612,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 10.5,
                     "combo": null,
                     "special": null
                 }
@@ -15635,7 +15635,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 14,
                     "combo": null,
                     "special": null
                 }
@@ -15651,7 +15651,7 @@
             "ja": "Toby Fox"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 240,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
@@ -15673,7 +15673,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 3,
                     "combo": null,
                     "special": null
                 }
@@ -15696,7 +15696,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 7,
                     "combo": null,
                     "special": null
                 }
@@ -15719,7 +15719,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 10.5,
                     "combo": null,
                     "special": null
                 }
@@ -15742,7 +15742,7 @@
                     "special": null
                 },
                 "advanced": {
-                    "level": 0.5,
+                    "level": 14,
                     "combo": null,
                     "special": null
                 }
@@ -15758,7 +15758,7 @@
             "ja": "Toby Fox, Arranged by Tsuchiya Shohei"
         },
         "coverSourceUrl": "",
-        "bpm": 0,
+        "bpm": 179,
         "genre": "music-game",
         "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
         "charts": {
