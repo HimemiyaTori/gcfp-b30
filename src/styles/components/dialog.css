@@ -12,6 +12,38 @@
     background: #13182d66;
     backdrop-filter: blur(3px);
 }
+/* 曲目详情保留成绩行展开过渡 */
+@media (prefers-reduced-motion: no-preference) {
+    .editor-dialog:not(.song-dialog),
+    .editor-dialog:not(.song-dialog)::backdrop {
+        opacity: 0;
+        transition: opacity 150ms ease-in, display 150ms allow-discrete, overlay 150ms allow-discrete;
+    }
+    .editor-dialog:not(.song-dialog) {
+        transform: scale(.96);
+        transition-property: opacity, display, overlay, transform;
+    }
+    .editor-dialog:not(.song-dialog)[open]::backdrop {
+        opacity: 1;
+        transition-duration: 200ms;
+        transition-timing-function: ease-out;
+    }
+    .editor-dialog:not(.song-dialog)[open] {
+        opacity: 1;
+        transform: none;
+        transition-duration: 160ms, 260ms, 260ms, 260ms;
+        transition-timing-function: var(--motion-ease-out);
+    }
+    @starting-style {
+        .editor-dialog:not(.song-dialog)[open],
+        .editor-dialog:not(.song-dialog)[open]::backdrop {
+            opacity: 0;
+        }
+        .editor-dialog:not(.song-dialog)[open] {
+            transform: scale(.92);
+        }
+    }
+}
 .editor-dialog h2 {
     font-size: 21px;
 }

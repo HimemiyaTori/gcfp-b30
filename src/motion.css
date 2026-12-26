@@ -88,3 +88,47 @@
     .card-motion-enter-from, .card-motion-leave-to,
     .notice-motion-enter-from, .notice-motion-leave-to { transform: none; }
 }
+
+/* 行背景和详情共用外框，封面与两行文字各自保持比例 */
+.song-transition { view-transition-name: song-panel; }
+:is(tr, li).song-transition .song-cover,
+.song-transition > .song-identity .song-cover { view-transition-name: song-cover; }
+:is(tr, li).song-transition :is(.song-copy, .score-card-copy) strong,
+.song-transition > .song-identity h3 { view-transition-name: song-title; }
+:is(tr, li).song-transition :is(.song-copy, .score-card-copy) small,
+.song-transition > .song-identity p { view-transition-name: song-artist; }
+::view-transition-group(song-panel),
+::view-transition-group(song-cover),
+::view-transition-group(song-title),
+::view-transition-group(song-artist) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(.22, .75, .15, 1);
+}
+::view-transition-group(song-panel) {
+    background: var(--panel);
+    border-radius: 13px;
+    overflow: hidden;
+    z-index: 1;
+}
+::view-transition-group(song-cover),
+::view-transition-group(song-title),
+::view-transition-group(song-artist) { z-index: 2; }
+::view-transition-old(song-panel),
+::view-transition-new(song-panel) {
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+}
+/* 先收起原有成绩，再显示详情，避免两层信息叠在一起 */
+::view-transition-old(song-panel) { animation: song-fade-out 90ms ease-out both; }
+::view-transition-new(song-panel) { animation: song-fade-in 200ms 100ms ease-out both; }
+@keyframes song-fade-out { to { opacity: 0; } }
+@keyframes song-fade-in { from { opacity: 0; } }
+::view-transition-old(song-title),
+::view-transition-new(song-title),
+::view-transition-old(song-artist),
+::view-transition-new(song-artist) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left center;
+}

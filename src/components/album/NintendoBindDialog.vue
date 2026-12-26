@@ -47,7 +47,6 @@ function close() {
 function closed() {
     callback.value = ''
     if (step.value !== 'success') return
-    step.value = 'notice'
     emit('bound')
 }
 async function prepare() {

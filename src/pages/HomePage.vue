@@ -14,7 +14,7 @@ import {
 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ScoreTable from '../components/ScoreTable.vue'
+import ScoreTable, { type SongSelection } from '../components/ScoreTable.vue'
 import { useScoreHistory } from '../composables/useScoreHistory'
 import { useRatingSnapshots } from '../composables/useRatingSnapshots'
 import { useRecognitionSummary } from '../db/recognitionRepository'
@@ -31,7 +31,7 @@ defineProps<{
 }>()
 const grain = defineModel<RatingGrain>('grain', { required: true })
 const b30Mode = defineModel<RatingMode>('mode', { required: true })
-const emit = defineEmits<{ upload: [files: File[]]; song: [row: { songId: string; mode: string }]; viewLast: []; viewTask: [source: RecognitionSource] }>()
+const emit = defineEmits<{ upload: [files: File[]]; song: [selection: SongSelection]; viewLast: []; viewTask: [source: RecognitionSource] }>()
 const { t, locale } = useI18n()
 const fileInput = ref<HTMLInputElement>()
 const dragging = ref(false)
