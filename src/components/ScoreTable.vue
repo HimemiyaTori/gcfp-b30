@@ -5,13 +5,18 @@ import { useI18n } from 'vue-i18n'
 import { songLanguage } from '../composables/useSettings'
 import { MOBILE_MEDIA_QUERY } from '../breakpoints'
 import { isPlayedChart, type ChartListRow, type UnplayedChartRow } from '../core/score/catalog'
-import { rowSharedName } from '../core/viewTransition'
 import { getRankByScore } from '../core/rating/rank'
 import { formatDisplayDate } from '../core/dateTime'
 import type { ScoreTableSort, ScoreTableSortKey } from '../core/scoreSort'
 import SongCover from './SongCover.vue'
 import SelectField from './common/SelectField.vue'
 import type { ScoreRow } from '../db/models'
+
+export type SongSelection = {
+    songId: string
+    mode: string
+    source: HTMLElement
+}
 
 const props = withDefaults(defineProps<{
     items: readonly ChartListRow[]
@@ -40,10 +45,15 @@ const controlsId = useId()
 const expandedRow = ref<ReturnType<typeof rowDomKey> | null>(null)
 const mobileControls = ref<HTMLElement>()
 
+function selectSong({ songId, mode }: ChartListRow, event: MouseEvent) {
+    const source = (event.currentTarget as HTMLElement).closest<HTMLElement>('tr, li')
+    if (source) emit('song', { songId, mode, source })
+}
+
 const emit = defineEmits<{
     edit: [score: ScoreRow]
     add: [chart: UnplayedChartRow]
-    song: [score: { songId: string; mode: string }]
+    song: [selection: SongSelection]
     remove: [score: ScoreRow]
     sort: [key: ScoreTableSortKey]
     page: [page: number]
@@ -169,10 +179,10 @@ async function changePage(page: number) {
                         {{ recordId(s) != null && positions?.has(recordId(s)!) ? String(positions.get(recordId(s)!)).padStart(2, '0') : '—' }}
                     </td>
                     <td class="song-column">
-                        <button type="button" class="row gap-3 song-link" @click="$emit('song', s)">
-                            <SongCover :src="s.coverSourceUrl" :transition-name="rowSharedName('cover', s.chartId)" />
+                        <button type="button" class="row gap-3 song-link" @click="selectSong(s, $event)">
+                            <SongCover :src="s.coverSourceUrl" />
                             <div class="song-copy">
-                                <strong :style="{ 'view-transition-name': rowSharedName('title', s.chartId) }">{{ s[songLanguage] }}</strong
+                                <strong>{{ s[songLanguage] }}</strong
                                 ><small :title="s.artist">{{ s.artist }}</small>
                             </div>
                         </button>
@@ -215,7 +225,7 @@ async function changePage(page: number) {
                             <button v-else type="button" class="icon-button" :aria-label="t('table.add')" @click="emit('add', s)">
                                 <Plus :size="16" />
                             </button>
-                            <button type="button" class="icon-button" :aria-label="t('song.title')" @click="emit('song', s)">
+                            <button type="button" class="icon-button" :aria-label="t('song.title')" @click="selectSong(s, $event)">
                                 <Info :size="15" />
                             </button>
                         </template>
@@ -242,10 +252,11 @@ async function changePage(page: number) {
                         <span class="difficulty" :class="s.difficulty.toLowerCase()">{{ s.difficulty }}</span>
                         <b class="level">{{ s.level }}</b>
                     </div>
-                    <button v-else type="button" class="score-card-song" @click="emit('song', s)">
-                        <SongCover :src="s.coverSourceUrl" :size="44" :transition-name="rowSharedName('cover', s.chartId)" />
+                    <button v-else type="button" class="score-card-song" @click="selectSong(s, $event)">
+                        <SongCover :src="s.coverSourceUrl" :size="44" />
                         <span class="score-card-copy">
-                            <strong :style="{ 'view-transition-name': rowSharedName('title', s.chartId) }">{{ s[songLanguage] }}</strong>
+                            <strong>{{ s[songLanguage] }}</strong>
+                            <small class="score-card-byline">{{ s.artist }}</small>
                             <span class="score-card-chart">
                                 <span class="difficulty" :class="s.difficulty.toLowerCase()">{{ s.difficulty }}</span>
                                 <b class="level">{{ s.level }}</b>
@@ -311,7 +322,7 @@ async function changePage(page: number) {
                             <time :datetime="new Date(rowTime(s)!).toISOString()">{{ formatDate(rowTime(s)!) }} {{ formatters.time.format(rowTime(s)!) }}</time>
                         </span>
                     </div>
-                    <button type="button" class="score-card-view" @click="emit('song', s)">
+                    <button type="button" class="score-card-view" @click="selectSong(s, $event)">
                         <Info :size="16" />{{ t('table.viewDetails') }}
                     </button>
                 </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown, History, X } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useScoreHistory } from '../../composables/useScoreHistory'
 import { songLanguage } from '../../composables/useSettings'
@@ -13,9 +13,8 @@ import {
     songService,
 } from '../../core/song/songService'
 import { songCategories } from '../../data/categories'
-import { activeSharedChartId, dialogSharedName, runViewTransition } from '../../core/viewTransition'
 import type { ScoreRow } from '../../db/models'
-import ScoreTable from '../ScoreTable.vue'
+import ScoreTable, { type SongSelection } from '../ScoreTable.vue'
 import SongCover from '../SongCover.vue'
 import ScoreDeleteDialog from './ScoreDeleteDialog.vue'
 const basicChartFields: { key: keyof Chart; special?: keyof Chart }[] = [
@@ -94,29 +93,54 @@ function closeOnOutside(event: MouseEvent) {
         clientY < bounds.top ||
         clientY > bounds.bottom
     )
-        void closeWithTransition()
+        close()
 }
-async function open(row: { songId: string; mode: string; chartId?: string }) {
-    if (dialog.value?.open && row.songId === songId.value && row.mode === mode.value) return
-    await runViewTransition(() => {
+
+let source: HTMLElement | undefined
+function transition(opening: boolean, update: () => void) {
+    const row = source
+    const element = dialog.value
+    if (
+        !element ||
+        !row?.getClientRects().length ||
+        !document.startViewTransition ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        update()
+        return
+    }
+
+    // 只标记触发的那一行，避免同一谱面的多条历史记录重名
+    const from = opening ? row : element
+    const to = opening ? element : row
+    from.classList.add('song-transition')
+    const motion = document.startViewTransition(async () => {
+        from.classList.remove('song-transition')
+        update()
+        await nextTick()
+        to.classList.add('song-transition')
+    })
+    // 快照就绪后释放标记，避免快速反向操作时误删下一次过渡的标记
+    const cleanup = () => to.classList.remove('song-transition')
+    void motion.ready.then(cleanup, cleanup)
+}
+function close() {
+    transition(false, () => {
+        dialog.value?.close()
+        active.value = false
+        source = undefined
+    })
+}
+function open(row: SongSelection) {
+    if (dialog.value?.open) return
+    source = row.source
+    transition(true, () => {
         songId.value = row.songId
         mode.value = row.mode
         notesOpen.value = false
         active.value = true
-        if (row.chartId) activeSharedChartId.value = row.chartId
-        if (!dialog.value?.open) dialog.value?.showModal()
+        dialog.value?.showModal()
     })
-}
-async function closeWithTransition() {
-    if (!dialog.value?.open) return
-    await runViewTransition(() => {
-        activeSharedChartId.value = null
-        dialog.value?.close()
-    })
-}
-function onClosed() {
-    active.value = false
-    activeSharedChartId.value = null
 }
 defineExpose({ open })
 </script>
@@ -126,8 +150,7 @@ defineExpose({ open })
         class="editor-dialog song-dialog"
         aria-labelledby="song-details-title"
         @click="closeOnOutside"
-        @cancel.prevent="closeWithTransition"
-        @close="onClosed"
+        @cancel.prevent="close"
     >
         <template v-if="song && active">
             <div class="between">
@@ -135,15 +158,15 @@ defineExpose({ open })
                 <button
                     class="icon-button"
                     :aria-label="t('song.close')"
-                    @click="closeWithTransition"
+                    @click="close"
                 >
                     <X :size="20" />
                 </button>
             </div>
             <div class="song-identity">
-                <SongCover :src="song.coverSourceUrl" :size="110" :transition-name="dialogSharedName('cover')" />
+                <SongCover :src="song.coverSourceUrl" :size="110" />
                 <div>
-                    <h3 :style="{ 'view-transition-name': dialogSharedName('title') }">{{ getSongTitle(song, songLanguage) }}</h3>
+                    <h3>{{ getSongTitle(song, songLanguage) }}</h3>
                     <p>{{ getSongArtist(song, songLanguage) }}</p>
                 </div>
             </div>

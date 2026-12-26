@@ -99,6 +99,24 @@ function readHash() {
         ? (id as Page)
         : 'home'
 }
+// 在原生弹窗接管焦点前记录本次触发位置，键盘操作使用焦点控件中心
+let lastClick: { x: number; y: number; time: number } | undefined
+function rememberClick(event: MouseEvent) {
+    if (!event.isTrusted) return
+    lastClick = event.detail ? { x: event.clientX, y: event.clientY, time: event.timeStamp } : undefined
+}
+function setDialogOrigin(event: Event) {
+    const dialog = event.target
+    if (!(dialog instanceof HTMLDialogElement) || dialog.open || dialog.classList.contains('song-dialog')) return
+    const click = lastClick
+    lastClick = undefined
+    const focus = document.activeElement
+    const bounds = focus && focus !== document.body ? focus.getBoundingClientRect() : null
+    const pointer = click && event.timeStamp - click.time < 500 ? click : undefined
+    const x = pointer?.x ?? (bounds?.width ? bounds.x + bounds.width / 2 : innerWidth / 2)
+    const y = pointer?.y ?? (bounds?.height ? bounds.y + bounds.height / 2 : innerHeight / 2)
+    dialog.style.transformOrigin = `${100 * x / innerWidth}% ${100 * y / innerHeight}%`
+}
 onMounted(() => {
     readHash()
     window.addEventListener('hashchange', readHash)
@@ -108,7 +126,11 @@ watch(page, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 </script>
 
 <template>
-    <div :class="['app-shell', { 'sidebar-collapsed': sidebarCollapsed }]">
+    <div
+        :class="['app-shell', { 'sidebar-collapsed': sidebarCollapsed }]"
+        @click.capture="rememberClick"
+        @beforetoggle.capture="setDialogOrigin"
+    >
         <AppNavigation
             v-model:collapsed="sidebarCollapsed"
             :page="page"

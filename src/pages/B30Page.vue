@@ -3,11 +3,11 @@ import { Activity, CircleHelp, Trophy } from 'lucide-vue-next'
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ScoreFilters from '../components/ScoreFilters.vue'
-import ScoreTable from '../components/ScoreTable.vue'
+import ScoreTable, { type SongSelection } from '../components/ScoreTable.vue'
 import { useScoreTable } from '../composables/useScoreTable'
 import { filterScores, hasScoreFilters, type ScoreFiltersState } from '../core/score/filter'
 import type { getModeB30, RatingMode } from '../core/rating/calculator'
-const emit = defineEmits<{ song: [score: { songId: string; mode: string }] }>()
+const emit = defineEmits<{ song: [selection: SongSelection] }>()
 const filters = defineModel<ScoreFiltersState>('filters', { required: true })
 const hasFilters = computed(() => hasScoreFilters(filters.value))
 const props = defineProps<{ modeRatings: ReturnType<typeof getModeB30>[]; selectedRating: ReturnType<typeof getModeB30> }>()
