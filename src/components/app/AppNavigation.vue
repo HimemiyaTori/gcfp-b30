@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { navigation, type Page } from '../../navigation'
 import { uiLanguages, uiLanguage } from '../../composables/useSettings'
 import DisplayControls from './DisplayControls.vue'
-defineProps<{ page: Page; count: number }>()
+const props = defineProps<{ page: Page; count: number }>()
 const sidebarCollapsed = defineModel<boolean>('collapsed', { required: true })
 const { t } = useI18n()
 const narrowSidebar = window.matchMedia('(max-width: 960px)')
@@ -30,7 +30,13 @@ onUnmounted(() => narrowSidebar.removeEventListener('change', syncSidebarToViewp
             </div></a
         >
         <div class="sidebar-caption sidebar-copy">{{ t('sidebar.caption') }}</div>
-        <nav class="stack gap-2">
+        <nav
+            class="stack"
+            :style="{
+                '--active-index': navigation.findIndex(item => item.id === props.page),
+                '--item-count': navigation.length,
+            }"
+        >
             <a
                 v-for="n in navigation"
                 :key="n.id"
@@ -39,21 +45,23 @@ onUnmounted(() => narrowSidebar.removeEventListener('change', syncSidebarToViewp
                 :aria-label="t(n.label)"
                 :title="sidebarCollapsed ? t(n.label) : undefined"
                 :aria-current="page === n.id ? 'page' : undefined"
-                ><component :is="n.icon" :size="19" /><span
-                    class="sidebar-copy"
-                    >{{ t(n.label) }}</span
-                ><span
+            >
+                <component :is="n.icon" :size="19" />
+                <span class="sidebar-copy nav-label" :data-label="t(n.label)" aria-hidden="true">
+                    <span>{{ t(n.label) }}</span>
+                </span>
+                <span
                     v-if="n.id === 'scores' && count > 0"
                     class="nav-badge"
-                    >{{ count }}</span
-                ><span v-if="page === n.id" class="active-dot"></span
-            ></a>
+                >{{ count }}</span>
+                <span class="active-dot" aria-hidden="true"></span>
+            </a>
         </nav>
         <div class="sidebar-controls stack gap-2">
             <div class="ui-language-control sidebar-copy">
                 <span class="ui-language-icon" aria-hidden="true"></span>
                 <div
-                    class="ui-language-options"
+                    class="ui-language-options language-slider"
                     role="group"
                     :aria-label="t('settings.uiLanguage')"
                 >

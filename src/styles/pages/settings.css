@@ -50,14 +50,36 @@
     background: var(--soft);
     color: var(--accent);
 }
-.theme-options button > svg:last-child:not(:first-child) {
+.theme-options .theme-check {
     position: absolute;
     right: 6px;
     top: 6px;
+    opacity: 0;
+    transform: scale(.5);
+    transition: opacity 160ms ease, transform 220ms var(--motion-ease-out);
+}
+.theme-options .selected .theme-check {
+    opacity: 1;
+    transform: scale(1);
+}
+.theme-options button > svg:first-child {
+    transition: transform 240ms var(--motion-ease-out);
+}
+.theme-options .selected > svg:first-child {
+    transform: translateY(-2px) scale(1.1);
+}
+.theme-options button,
+.settings-panel .segmented button {
+    transition: color 180ms ease, background-color 220ms ease,
+        border-color 220ms ease, box-shadow 220ms ease;
+}
+.settings-panel .language-slider {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
 }
 .ui-settings-options {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --columns: 4;
 }
 .ui-settings-options button {
     padding: 9px 10px;
@@ -145,7 +167,8 @@
     }
     .ui-settings-options {
         width: 100%;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        --columns: 2;
+        --rows: 2;
     }
     .setting-row:has(.switch) {
         flex-wrap: nowrap;

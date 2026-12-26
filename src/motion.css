@@ -1,5 +1,61 @@
 /* 统一动效规范：显式启用，不为每个卡片后代元素添加动画 */
 :root { --motion-ease-out: cubic-bezier(.2, .8, .2, 1); }
+:where(.language-slider) {
+    --columns: 2;
+    --rows: 1;
+    --inset: 4px;
+}
+/* 第三、四项在双行布局中移到下一行，单行布局中继续向右 */
+@supports selector(:has(*)) {
+    .language-slider {
+        position: relative;
+        isolation: isolate;
+        --column: 0;
+        --row: 0;
+    }
+    .language-slider:has(> :nth-child(2).selected) { --column: 1; }
+    .language-slider:has(> :nth-child(n + 3).selected) {
+        --row: calc(var(--rows) - 1);
+        --column: calc(var(--columns) - 2);
+    }
+    .language-slider:has(> :nth-child(4).selected) {
+        --column: calc(var(--columns) - 1);
+    }
+    .language-slider::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        top: var(--inset);
+        left: var(--inset);
+        width: calc((100% - 2 * var(--inset) + 3px) / var(--columns) - 3px);
+        height: calc((100% - 2 * var(--inset) + 3px) / var(--rows) - 3px);
+        transform: translate(calc(var(--column) * (100% + 3px)), calc(var(--row) * (100% + 3px)));
+        background: var(--panel);
+        border-radius: 5px;
+        box-shadow: 0 1px 4px #0000000c;
+        transition: transform 280ms var(--motion-ease-out), background-color 220ms ease;
+    }
+    .language-slider button.selected {
+        background: transparent;
+        box-shadow: none;
+    }
+}
+:root, .topbar, .panel, .setting-row, .settings-panel .segmented {
+    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+.language-swap-enter-active, .theme-swap-enter-active {
+    transition: opacity 190ms ease, transform 260ms var(--motion-ease-out);
+}
+.language-swap-leave-active, .theme-swap-leave-active {
+    position: absolute;
+    pointer-events: none;
+    transition: opacity 130ms ease, transform 150ms ease-in;
+}
+.language-swap-enter-from { opacity: 0; transform: translateY(7px); }
+.language-swap-leave-to { opacity: 0; transform: translateY(-7px); }
+.theme-swap-enter-from { opacity: 0; transform: rotate(-65deg) scale(.65); }
+.theme-swap-leave-to { opacity: 0; transform: rotate(65deg) scale(.65); }
 .card-motion-enter-active,
 .notice-motion-enter-active {
     transition: opacity var(--motion-enter, 280ms) ease,
@@ -21,37 +77,9 @@
     transform-origin: left center;
     transition: transform var(--motion-progress, 400ms) var(--motion-ease-out);
 }
-/* 页面切换：标题原地延续，正文按导航方向滑入，侧栏与顶栏不动 */
-main { view-transition-name: page-content }
-.page-heading h1 { view-transition-name: page-title }
-::view-transition-old(root),
-::view-transition-new(root) { animation: none }
-::view-transition-group(page-content),
-::view-transition-group(page-title) {
-    animation-duration: 350ms;
-    animation-timing-function: cubic-bezier(.32, .72, 0, 1);
-}
-::view-transition-old(page-title) { animation: page-title-out 350ms cubic-bezier(.32, .72, 0, 1) }
-::view-transition-new(page-title) { animation: page-title-in 350ms cubic-bezier(.32, .72, 0, 1) }
-::view-transition-old(page-content) { animation: page-content-out-forward 350ms cubic-bezier(.32, .72, 0, 1) }
-::view-transition-new(page-content) { animation: page-content-in-forward 350ms cubic-bezier(.32, .72, 0, 1) }
-[data-page-direction='back']::view-transition-old(page-content) { animation-name: page-content-out-back }
-[data-page-direction='back']::view-transition-new(page-content) { animation-name: page-content-in-back }
-@keyframes page-title-out { from { opacity: 1 } to { opacity: 0 } }
-@keyframes page-title-in { from { opacity: 0 } to { opacity: 1 } }
-@keyframes page-content-out-forward { from { opacity: 1; transform: translateX(0) } to { opacity: 0; transform: translateX(-24px) } }
-@keyframes page-content-in-forward { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: translateX(0) } }
-@keyframes page-content-out-back { from { opacity: 1; transform: translateX(0) } to { opacity: 0; transform: translateX(24px) } }
-@keyframes page-content-in-back { from { opacity: 0; transform: translateX(-24px) } to { opacity: 1; transform: translateX(0) } }
 @media (--mobile) {
     .notice-motion-enter-from,
     .notice-motion-leave-to { transform: translateY(-16px); }
-    ::view-transition-group(page-content),
-    ::view-transition-group(page-title),
-    ::view-transition-old(page-title),
-    ::view-transition-new(page-title),
-    ::view-transition-old(page-content),
-    ::view-transition-new(page-content) { animation-duration: 450ms }
 }
 @media (prefers-reduced-motion: reduce) {
     .card-motion-enter-active, .card-motion-leave-active,
@@ -59,7 +87,4 @@ main { view-transition-name: page-content }
     .animated-progress-fill { transition: none; }
     .card-motion-enter-from, .card-motion-leave-to,
     .notice-motion-enter-from, .notice-motion-leave-to { transform: none; }
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) { animation-duration: 0.01ms }
 }

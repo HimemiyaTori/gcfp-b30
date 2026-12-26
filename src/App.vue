@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from './components/app/AppHeader.vue'
 import AppNavigation from './components/app/AppNavigation.vue'
@@ -19,7 +19,7 @@ import {
     type RatingMode,
 } from './core/rating/calculator'
 import { createScoreFilters } from './core/score/filter'
-import { runViewTransition, supportsViewTransition } from './core/viewTransition'
+import { MOBILE_MEDIA_QUERY } from './breakpoints'
 import { navigation, type Page } from './navigation'
 import B30Page from './pages/B30Page.vue'
 import HomePage from './pages/HomePage.vue'
@@ -37,7 +37,8 @@ if (import.meta.env.VITE_SERVER === '1') void import('./core/album/controller').
     module.initializeAlbum()
 })
 const { t } = useI18n()
-const page = ref<Page>('home')
+const page = ref(pageFromHash())
+const content = ref<HTMLElement>()
 const pageInfo = computed(() => navigation.find((item) => item.id === page.value)!)
 const sidebarCollapsed = ref(false)
 const {
@@ -98,30 +99,34 @@ function pageFromHash(): Page {
     const id = location.hash.slice(1)
     return navigation.some((item) => item.id === id) ? (id as Page) : 'home'
 }
-function readHash() {
-    page.value = pageFromHash()
-}
-// 切页时正文按导航方向滑入，标题原地延续，侧栏与顶栏不动
 async function navigateFromHash() {
     const target = pageFromHash()
     if (target === page.value) return
-    const order = navigation.map((item) => item.id)
-    const forward = order.indexOf(target) > order.indexOf(page.value)
-    document.documentElement.dataset.pageDirection = forward ? 'forward' : 'back'
-    if (!supportsViewTransition()) {
-        page.value = target
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-        return
-    }
-    await runViewTransition(() => {
-        page.value = target
-        window.scrollTo({ top: 0 })
+    page.value = target
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    await nextTick()
+    if (!content.value?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // 只让标题和顶层区块依次入场，避免长列表逐行播放
+    const mobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches
+    const blocks = Array.from(content.value.children)
+    blocks.forEach((block, index) => {
+        const offset = index === 0 ? 6 : mobile ? 10 : 16
+        block.animate(
+            [
+                { opacity: index === 0 ? 0.35 : 0, transform: `translateY(${offset}px)` },
+                { opacity: 1, transform: 'translateY(0)' },
+            ],
+            {
+                duration: mobile ? 230 : 280,
+                delay: Math.min(index, 3) * (mobile ? 22 : 32),
+                easing: 'cubic-bezier(.2, .8, .2, 1)',
+                fill: 'backwards',
+            },
+        )
     })
 }
-onMounted(() => {
-    readHash()
-    window.addEventListener('hashchange', navigateFromHash)
-})
+onMounted(() => window.addEventListener('hashchange', navigateFromHash))
 onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
 </script>
 
@@ -134,7 +139,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
         />
         <div class="workspace">
             <AppHeader :account="nintendoAccount?.state" />
-            <main>
+            <main ref="content">
                 <div class="page-heading between">
                     <div>
                         <div class="eyebrow">
