@@ -120,7 +120,9 @@ Excel 的读取位于 `src/core/excel/reader.ts`，生成位于 `template.ts`，
 
 若本地 `workerd` 出站连接失败，可在 Wrangler 已登录的情况下运行 `yarn wrangler dev --remote --ip 127.0.0.1 --port 8787 --upstream-protocol http`，将 Worker 运行于 Cloudflare 临时预览环境。远程代理会改写 Worker 收到的请求 URL，因此需在 `.dev.vars` 中添加 `APP_ORIGIN="http://127.0.0.1:8787"`，并用该地址打开页面。来源必须精确匹配协议、主机和端口，`localhost` 与 `127.0.0.1` 不能混用。该配置只指定可信来源，不启用跨域访问；正式直连部署可留空，默认仍校验实际请求 URL 的来源。远程模式使用 Cloudflare 上的远程绑定。
 
-原图经 Worker 有界流式中转。Nintendo App 协议版本由 `NINTENDO_APP_VERSION` 配置。站内会话为 30 天，活跃访问按天续期；Nintendo 长期凭据及 Coral 缓存加密存入账号绑定，Coral 按上游有效期更新。更换 Nintendo 加密主密钥或版本会要求重新授权。绑定页提供第三方处理说明和源码链接，协议来源见 [worker/NOTICE.md](worker/NOTICE.md)。上线修改版需把源码链接改为实际部署版本。
+原图经 Worker 有界流式中转。Worker 从 NXAPI 的 `/api/znca/config` 获取支持的 Android 版本，结果在内存和边缘缓存中复用 24 小时，过期后在下一次读取相册时刷新。查询失败时优先沿用旧缓存，没有缓存时使用 `NINTENDO_APP_VERSION`（默认 `3.6.0`）。遇到 `406 unsupported_version` 时强制刷新，只有版本发生变化才重新登录 Coral 并重试一次。上游协议变更仍需手动适配。
+
+站内会话为 30 天，活跃访问按天续期；Nintendo 长期凭据及 Coral 缓存加密存入账号绑定，Coral 按上游有效期更新。更换 Nintendo 加密主密钥或密钥版本会要求重新授权。绑定页提供第三方处理说明和源码链接，协议来源见 [worker/NOTICE.md](worker/NOTICE.md)。上线修改版需把源码链接改为实际部署版本。
 
 普通 `yarn build` / `yarn dev:local` 默认不启用账号与相册；`yarn build:server` / `yarn dev` 启用服务端能力。GitHub Pages 构建剔除账号和相册前端模块；Cloudflare 游客日常浏览不发 API 请求，主动进入账号区域才查询状态，已登录用户打开网页恢复会话与绑定。显示资料和绑定标记不含凭据。服务器故障不会影响本地成绩与手动导入。
 

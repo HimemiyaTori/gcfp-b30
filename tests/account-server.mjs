@@ -51,6 +51,7 @@ export async function createAccountServer({ runtimeMode = true, externalFetch, a
         if (address.endsWith('/api/session_token')) return json({ session_token: 'nintendo-session-secret' })
         if (address.endsWith('/api/token')) return json({ access_token: 'account-token', id_token: 'identity-token' })
         if (address.endsWith('/users/me')) return json({ id: control.accountId, nickname: 'NS 测试玩家', language: 'ja-JP', iconUri: control.noAvatar ? null : 'https://avatars.example.test/nintendo.png' })
+        if (address.endsWith('/znca/config')) return json({ nso_version: '3.6.0', versions: [{ platform: 'Android', version: '3.6.0' }] })
         if (address.endsWith('/znca/f')) return json({ encrypted_token_request: btoa('login') })
         if (address.endsWith('/znca/encrypt-request')) return json({ data: btoa('media') })
         if (address.endsWith('/v4/Account/Login')) return json({ status: 0, result: {

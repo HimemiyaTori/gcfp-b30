@@ -21,7 +21,7 @@
         "EMAIL_FROM": "Groove Archive <noreply@sakuya39.me>",
         "GCFP_APPLICATION_IDS": "01003f80212d8000",
         "MEDIA_HOSTS": "media-dl.wc.lp1.nega.srv.nintendo.net",
-        "NINTENDO_APP_VERSION": "3.5.0",
+        "NINTENDO_APP_VERSION": "3.6.0",
         "NXAPI_CLIENT_ID": "iHSLjtzf3_pYvqNUYFIWZA",
         "EMAIL_DAILY_LIMIT": "90",
         "EMAIL_MONTHLY_LIMIT": "2900"
@@ -55,7 +55,7 @@
             "EMAIL_FROM": "Groove Archive <noreply@sakuya39.me>",
             "GCFP_APPLICATION_IDS": "01003f80212d8000",
             "MEDIA_HOSTS": "media-dl.wc.lp1.nega.srv.nintendo.net",
-            "NINTENDO_APP_VERSION": "3.5.0",
+            "NINTENDO_APP_VERSION": "3.6.0",
             "NXAPI_CLIENT_ID": "iHSLjtzf3_pYvqNUYFIWZA",
             "EMAIL_DAILY_LIMIT": "90",
             "EMAIL_MONTHLY_LIMIT": "2900"

@@ -57,7 +57,7 @@ async function upstream(url: string, init: RequestInit = {}) {
         response = await fetch(url, {
             ...init,
             redirect: 'manual',
-            signal: AbortSignal.timeout(25000),
+            signal: init.signal ?? AbortSignal.timeout(25000),
         })
     } catch (error) {
         const target = new URL(url)
@@ -271,9 +271,76 @@ function trustedAuthUrl(value: string) {
         throw new ApiError('third_party_configuration', 502)
     return url
 }
+const versionTTL = 24 * 60 * 60 * 1000
+let lastVersion: { version: string; checkedAt: number } | undefined
+
+function validVersion(value: unknown): value is string {
+    return typeof value === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(value)
+}
+
+async function appVersion(origin: string, fallback: string, force = false) {
+    const key = origin + '/__nxapi/android-version'
+    if (!force && lastVersion && Date.now() - lastVersion.checkedAt < versionTTL) return lastVersion.version
+    const cache = typeof caches === 'undefined' ? undefined : await caches.open('nxapi-version').catch(() => undefined)
+    if (!force && cache) {
+        try {
+            const hit = await cache.match(key)
+            if (hit) {
+                const { version, checkedAt } = await hit.json() as { version: unknown; checkedAt: number }
+                if (validVersion(version) && Number.isSafeInteger(checkedAt) && checkedAt <= Date.now() &&
+                    (!lastVersion || checkedAt > lastVersion.checkedAt)) {
+                    lastVersion = { version, checkedAt }
+                    if (Date.now() - checkedAt < versionTTL) return version
+                }
+            }
+        } catch {
+            // 边缘缓存不可用时直接查询上游
+        }
+    }
+    try {
+        const response = await upstream(NXAPI + 'config', {
+            headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+            cache: 'no-store',
+            signal: AbortSignal.timeout(4000),
+        })
+        const config = await json<{ nso_version?: unknown; versions?: { platform: string; version: string }[] }>(
+            response, 'third_party_config',
+        )
+        const version = config.nso_version
+        if (!validVersion(version) || !Array.isArray(config.versions) ||
+            !config.versions.some(item => item?.platform === 'Android' && item.version === version))
+            throw protocolError('upstream_format', 'third_party_config_fields')
+        lastVersion = { version, checkedAt: Date.now() }
+        // 保留过期版本供上游暂时不可用时回退，刷新时间以 checkedAt 为准
+        await cache?.put(key, Response.json(lastVersion, {
+            headers: { 'Cache-Control': 'public, max-age=604800' },
+        })).catch(() => {})
+        return version
+    } catch {
+        console.warn('[nintendo-upstream] Android version lookup failed')
+        return force ? fallback : lastVersion?.version ?? fallback
+    }
+}
+
 export class Nintendo {
     private accessToken?: string
-    constructor(private env: Env) {}
+    private constructor(private env: Env, private version: string) {}
+
+    static async media(env: Env, origin: string, session: Session, cached?: CoralCache) {
+        const fallback = validVersion(env.NINTENDO_APP_VERSION) ? env.NINTENDO_APP_VERSION : '3.6.0'
+        const version = await appVersion(origin, fallback)
+        try {
+            return await new Nintendo(env, version).listMedia(session, cached)
+        } catch (error) {
+            if (!(error instanceof ApiError) || error.code !== 'third_party_error' ||
+                error.diagnostic?.upstreamStatus !== 406 || error.diagnostic.upstreamError !== 'unsupported_version')
+                throw error
+            const updated = await appVersion(origin, version, true)
+            if (updated === version) throw error
+            // 从登录开始重试一次，避免混用不同版本的凭据和加密数据
+            return new Nintendo(env, updated).listMedia(session)
+        }
+    }
     private async authenticate() {
         const metadata = await json<{ authorization_servers: string[] }>(
             await upstream(
@@ -329,7 +396,7 @@ export class Nintendo {
                 'User-Agent': USER_AGENT,
                 'X-znca-Client-Version': 'd8fAZDPzwimzQ7c6',
                 'X-znca-Platform': 'Android',
-                'X-znca-Version': this.env.NINTENDO_APP_VERSION || '3.5.0',
+                'X-znca-Version': this.version,
                 Authorization: `Bearer ${this.accessToken}`,
             },
             body: JSON.stringify(body),
@@ -356,7 +423,7 @@ export class Nintendo {
         data: Uint8Array,
         token?: string,
     ): Promise<T> {
-        const version = this.env.NINTENDO_APP_VERSION || '3.5.0'
+        const version = this.version
         const response = await upstream(CORAL_URL + path, {
             method: 'POST',
             headers: {
@@ -397,7 +464,7 @@ export class Nintendo {
         if (!result.result || typeof result.result !== 'object') throw protocolError('upstream_format', `${stage}_result`)
         return result.result
     }
-    async login(session: Session): Promise<CoralCache> {
+    private async login(session: Session): Promise<CoralCache> {
         const token = await accountToken(session.token)
         const profile = await user(token)
         if (profile.id !== session.accountId)
@@ -453,7 +520,7 @@ export class Nintendo {
             avatarUrl: profileAvatar(result.user?.imageUri, result.user?.image2Uri, result.naUser?.iconUri, profile.iconUri, session.avatarUrl) ?? null,
         }
     }
-    async media(session: Session, cached?: CoralCache) {
+    private async listMedia(session: Session, cached?: CoralCache) {
         let cache =
             cached &&
             cached.accountId === session.accountId &&

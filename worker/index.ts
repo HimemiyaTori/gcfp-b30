@@ -151,7 +151,7 @@ export default {
             if (!(await env.API_LIMIT.limit({ key: `account:${session.accountId}` })).success) throw new ApiError('rate_limited', 429, 60)
             if (route === 'POST /api/album/media') {
                 await reserveScan(env, binding, owner)
-                const { media, cache } = await new Nintendo(env).media(session, previousCache)
+                const { media, cache } = await Nintendo.media(env, url.origin, session, previousCache)
                 const ids = (env.GCFP_APPLICATION_IDS || '').split(',').map(id => id.trim())
                 const selected = []
                 for (const item of media) {

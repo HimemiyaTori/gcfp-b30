@@ -20,6 +20,8 @@ let invalidThirdPartyToken = false
 let rateLimitedMedia = false
 let noAccountAvatar = false
 let downloadMode = ''
+let supportedVersion = '3.6.0'
+let advertisedVersion = ''
 const json = (value) =>
     new Response(JSON.stringify(value), {
         headers: { 'Content-Type': 'application/json' },
@@ -34,6 +36,16 @@ const encrypted = (value) =>
     )
 const mockFetch = async (url, init) => {
     const address = String(url)
+    if (address.endsWith('/znca/config')) {
+        if (!advertisedVersion) return new Response(null, { status: 503 })
+        return json({ nso_version: advertisedVersion, versions: [{ platform: 'Android', version: advertisedVersion }] })
+    }
+    const headers = new Headers(init.headers)
+    if (address.includes('/api/znca/') && headers.get('X-znca-Version') !== supportedVersion)
+        return Response.json({ error: 'unsupported_version' }, { status: 406 })
+    if (address.includes('/v4/') && (headers.get('X-ProductVersion') !== supportedVersion ||
+        headers.get('User-Agent') !== `com.nintendo.znca/${supportedVersion}(Android/12)`))
+        return new Response(null, { status: 400 })
     if (address.startsWith('http://127.0.0.1')) return realFetch(url, init)
     if (
         address ===
@@ -261,6 +273,18 @@ try {
     assert.equal(album.media.length, 1)
     assert.equal(album.media[0].capturedAt, 1780000000000)
     assert.equal(album.media[0].contentUri, undefined)
+    // 首次配置服务不可用时使用默认版本，恢复后跟随新版，缓存失效时重新登录
+    advertisedVersion = supportedVersion = '3.7.0'
+    assert.equal((await (await api('/api/album/media', 'POST', {})).json()).media.length, 1)
+    advertisedVersion = supportedVersion = '3.8.0'
+    assert.equal((await (await api('/api/album/media', 'POST', {})).json()).media.length, 1)
+    supportedVersion = '3.9.0'
+    advertisedVersion = '3.8.1'
+    const unsupported = await api('/api/album/media', 'POST', {})
+    assert.equal(unsupported.status, 502)
+    assert.equal((await unsupported.json()).error, 'third_party_error')
+    advertisedVersion = supportedVersion
+    assert.equal((await api('/api/album/media', 'POST', {})).status, 200)
     assert.equal(
         (
             await api('/api/album/content', 'POST', {
