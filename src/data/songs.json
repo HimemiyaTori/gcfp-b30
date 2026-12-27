@@ -14678,5 +14678,1182 @@
                 }
             }
         }
+    },
+    {
+        "id": "133",
+        "title": {
+            "ja": "Got revue for u."
+        },
+        "artist": {
+            "ja": "E.G.G."
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_095.webp",
+        "bpm": 266,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 113,
+                    "advCircle": 19,
+                    "leftRightCircle": 0,
+                    "square": 19,
+                    "hold": 34,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 6,
+                    "combo": 594,
+                    "special": 71
+                },
+                "advanced": {
+                    "level": 6,
+                    "combo": 594,
+                    "special": 71
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 178,
+                    "advCircle": 17,
+                    "leftRightCircle": 0,
+                    "square": 14,
+                    "hold": 42,
+                    "advHold": 5,
+                    "arrow": 18,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 10,
+                    "combo": 617,
+                    "special": 105
+                },
+                "advanced": {
+                    "level": 9,
+                    "combo": 617,
+                    "special": 105
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 318,
+                    "advCircle": 30,
+                    "leftRightCircle": 0,
+                    "square": 12,
+                    "hold": 36,
+                    "advHold": 9,
+                    "arrow": 91,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 12.5,
+                    "combo": 826,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 13,
+                    "combo": 826,
+                    "special": 105
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 318,
+                    "advCircle": 7,
+                    "leftRightCircle": 8,
+                    "square": 43,
+                    "hold": 58,
+                    "advHold": 3,
+                    "arrow": 245,
+                    "advArrow": 9,
+                    "leftRightArrow": 2
+                },
+                "basic": {
+                    "level": 14,
+                    "combo": 1052,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 14.5,
+                    "combo": 1061,
+                    "special": 168
+                }
+            }
+        }
+    },
+    {
+        "id": "134",
+        "title": {
+            "ja": "七色魂祭歌"
+        },
+        "artist": {
+            "ja": "リンカ(CV: 豊田萌絵) feat. MASAKI(ZUNTATA)"
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_096.webp",
+        "bpm": 170,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 2,
+                    "combo": 0,
+                    "special": 0
+                },
+                "advanced": {
+                    "level": 3,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 7,
+                    "combo": 0,
+                    "special": 0
+                },
+                "advanced": {
+                    "level": 8,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 10.5,
+                    "combo": 0,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 11.5,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 12.5,
+                    "combo": 0,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 13,
+                    "combo": 0,
+                    "special": 0
+                }
+            }
+        }
+    },
+    {
+        "id": "135",
+        "title": {
+            "ja": "Thunder&Blizzard"
+        },
+        "artist": {
+            "ja": "MASAKI(ZUNTATA)"
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_097.webp",
+        "bpm": 183,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 5,
+                    "combo": 0,
+                    "special": 0
+                },
+                "advanced": {
+                    "level": 6,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 7,
+                    "combo": 0,
+                    "special": 0
+                },
+                "advanced": {
+                    "level": 9,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 12.5,
+                    "combo": 0,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 13,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 14.5,
+                    "combo": 0,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 15,
+                    "combo": 0,
+                    "special": 0
+                }
+            }
+        }
+    },
+    {
+        "id": "136",
+        "title": {
+            "ja": "Extreme Begin"
+        },
+        "artist": {
+            "ja": "COSIO"
+        },
+        "coverSourceUrl": "https://groovecoaster.com/fp/images/GCFP_music_098.webp",
+        "bpm": 135,
+        "genre": "original",
+        "updateAt": { "kind": "free", "number": 13, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 3,
+                    "combo": 0,
+                    "special": 0
+                },
+                "advanced": {
+                    "level": 3,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 7,
+                    "combo": 0,
+                    "special": 0
+                },
+                "advanced": {
+                    "level": 7,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 9,
+                    "combo": 0,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 10,
+                    "combo": 0,
+                    "special": 0
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 0,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 0,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 12.5,
+                    "combo": 0,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 12.5,
+                    "combo": 0,
+                    "special": 0
+                }
+            }
+        }
+    },
+    {
+        "id": "137",
+        "title": {
+            "ja": "Bonetrousle"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/bonetrousle/jacket.webp",
+        "bpm": 150,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 74,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 7,
+                    "hold": 35,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 2,
+                    "combo": 254,
+                    "special": 13
+                },
+                "advanced": {
+                    "level": 2,
+                    "combo": 254,
+                    "special": 13
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 202,
+                    "advCircle": 6,
+                    "leftRightCircle": 0,
+                    "square": 15,
+                    "hold": 18,
+                    "advHold": 0,
+                    "arrow": 16,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 4,
+                    "combo": 293,
+                    "special": 19
+                },
+                "advanced": {
+                    "level": 5,
+                    "combo": 293,
+                    "special": 19
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 274,
+                    "advCircle": 37,
+                    "leftRightCircle": 0,
+                    "square": 1,
+                    "hold": 6,
+                    "advHold": 0,
+                    "arrow": 78,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 7,
+                    "combo": 420,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 8,
+                    "combo": 420,
+                    "special": 6
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 203,
+                    "advCircle": 27,
+                    "leftRightCircle": 0,
+                    "square": 52,
+                    "hold": 72,
+                    "advHold": 0,
+                    "arrow": 101,
+                    "advArrow": 7,
+                    "leftRightArrow": 5
+                },
+                "basic": {
+                    "level": 10.5,
+                    "combo": 607,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 11.5,
+                    "combo": 614,
+                    "special": 17
+                }
+            }
+        }
+    },
+    {
+        "id": "138",
+        "title": {
+            "ja": "華麗なる死闘"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/death-by-glamour/jacket.webp",
+        "bpm": 148,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 103,
+                    "advCircle": 4,
+                    "leftRightCircle": 0,
+                    "square": 14,
+                    "hold": 26,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 2,
+                    "combo": 249,
+                    "special": 38
+                },
+                "advanced": {
+                    "level": 3,
+                    "combo": 249,
+                    "special": 38
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 188,
+                    "advCircle": 18,
+                    "leftRightCircle": 0,
+                    "square": 30,
+                    "hold": 29,
+                    "advHold": 0,
+                    "arrow": 15,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 6,
+                    "combo": 342,
+                    "special": 38
+                },
+                "advanced": {
+                    "level": 7,
+                    "combo": 342,
+                    "special": 38
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 222,
+                    "advCircle": 35,
+                    "leftRightCircle": 4,
+                    "square": 8,
+                    "hold": 16,
+                    "advHold": 8,
+                    "arrow": 123,
+                    "advArrow": 5,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 8,
+                    "combo": 469,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 9,
+                    "combo": 474,
+                    "special": 44
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 329,
+                    "advCircle": 43,
+                    "leftRightCircle": 12,
+                    "square": 16,
+                    "hold": 27,
+                    "advHold": 8,
+                    "arrow": 113,
+                    "advArrow": 41,
+                    "leftRightArrow": 18
+                },
+                "basic": {
+                    "level": 12,
+                    "combo": 679,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 12.5,
+                    "combo": 720,
+                    "special": 65
+                }
+            }
+        }
+    },
+    {
+        "id": "139",
+        "title": {
+            "ja": "アズゴア"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/asgore/jacket.webp",
+        "bpm": 229.688,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 78,
+                    "advCircle": 21,
+                    "leftRightCircle": 0,
+                    "square": 19,
+                    "hold": 34,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 3,
+                    "combo": 350,
+                    "special": 38
+                },
+                "advanced": {
+                    "level": 4,
+                    "combo": 350,
+                    "special": 38
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 138,
+                    "advCircle": 20,
+                    "leftRightCircle": 0,
+                    "square": 18,
+                    "hold": 39,
+                    "advHold": 0,
+                    "arrow": 47,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 6,
+                    "combo": 465,
+                    "special": 51
+                },
+                "advanced": {
+                    "level": 7,
+                    "combo": 465,
+                    "special": 51
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 184,
+                    "advCircle": 64,
+                    "leftRightCircle": 3,
+                    "square": 23,
+                    "hold": 55,
+                    "advHold": 4,
+                    "arrow": 107,
+                    "advArrow": 12,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 10,
+                    "combo": 676,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 11,
+                    "combo": 688,
+                    "special": 51
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 264,
+                    "advCircle": 69,
+                    "leftRightCircle": 10,
+                    "square": 72,
+                    "hold": 40,
+                    "advHold": 14,
+                    "arrow": 96,
+                    "advArrow": 29,
+                    "leftRightArrow": 12
+                },
+                "basic": {
+                    "level": 13,
+                    "combo": 802,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 13.5,
+                    "combo": 831,
+                    "special": 51
+                }
+            }
+        }
+    },
+    {
+        "id": "140",
+        "title": {
+            "ja": "夢と希望"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/hopes-and-dreams/jacket.webp",
+        "bpm": 178,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 127,
+                    "advCircle": 2,
+                    "leftRightCircle": 0,
+                    "square": 19,
+                    "hold": 21,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 3,
+                    "combo": 260,
+                    "special": 21
+                },
+                "advanced": {
+                    "level": 3,
+                    "combo": 260,
+                    "special": 21
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 194,
+                    "advCircle": 15,
+                    "leftRightCircle": 0,
+                    "square": 12,
+                    "hold": 36,
+                    "advHold": 1,
+                    "arrow": 12,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 5,
+                    "combo": 367,
+                    "special": 36
+                },
+                "advanced": {
+                    "level": 6,
+                    "combo": 367,
+                    "special": 36
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 245,
+                    "advCircle": 30,
+                    "leftRightCircle": 0,
+                    "square": 34,
+                    "hold": 30,
+                    "advHold": 6,
+                    "arrow": 87,
+                    "advArrow": 1,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 8,
+                    "combo": 548,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 9,
+                    "combo": 549,
+                    "special": 52
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 198,
+                    "advCircle": 44,
+                    "leftRightCircle": 4,
+                    "square": 48,
+                    "hold": 51,
+                    "advHold": 10,
+                    "arrow": 79,
+                    "advArrow": 69,
+                    "leftRightArrow": 2
+                },
+                "basic": {
+                    "level": 11.5,
+                    "combo": 698,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 12,
+                    "combo": 767,
+                    "special": 28
+                }
+            }
+        }
+    },
+    {
+        "id": "141",
+        "title": {
+            "ja": "本物のヒーローとの戦い"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/battle-against-a-true-hero/jacket.webp",
+        "bpm": 150,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 65,
+                    "advCircle": 14,
+                    "leftRightCircle": 0,
+                    "square": 14,
+                    "hold": 43,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 3,
+                    "combo": 313,
+                    "special": 42
+                },
+                "advanced": {
+                    "level": 3,
+                    "combo": 313,
+                    "special": 42
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 111,
+                    "advCircle": 6,
+                    "leftRightCircle": 0,
+                    "square": 12,
+                    "hold": 43,
+                    "advHold": 3,
+                    "arrow": 50,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 6,
+                    "combo": 439,
+                    "special": 33
+                },
+                "advanced": {
+                    "level": 8,
+                    "combo": 439,
+                    "special": 33
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 117,
+                    "advCircle": 39,
+                    "leftRightCircle": 0,
+                    "square": 24,
+                    "hold": 51,
+                    "advHold": 6,
+                    "arrow": 132,
+                    "advArrow": 8,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 9,
+                    "combo": 610,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 10.5,
+                    "combo": 618,
+                    "special": 44
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 205,
+                    "advCircle": 47,
+                    "leftRightCircle": 1,
+                    "square": 60,
+                    "hold": 56,
+                    "advHold": 8,
+                    "arrow": 204,
+                    "advArrow": 44,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 13.5,
+                    "combo": 813,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 14,
+                    "combo": 857,
+                    "special": 50
+                }
+            }
+        }
+    },
+    {
+        "id": "142",
+        "title": {
+            "ja": "MEGALOVANIA"
+        },
+        "artist": {
+            "ja": "Toby Fox"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/megalovania/jacket.webp",
+        "bpm": 240,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 200,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 10,
+                    "hold": 29,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 4,
+                    "combo": 382,
+                    "special": 36
+                },
+                "advanced": {
+                    "level": 4,
+                    "combo": 382,
+                    "special": 36
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 274,
+                    "advCircle": 0,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 37,
+                    "advHold": 4,
+                    "arrow": 46,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 7,
+                    "combo": 521,
+                    "special": 53
+                },
+                "advanced": {
+                    "level": 7,
+                    "combo": 521,
+                    "special": 53
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 393,
+                    "advCircle": 25,
+                    "leftRightCircle": 18,
+                    "square": 8,
+                    "hold": 16,
+                    "advHold": 2,
+                    "arrow": 158,
+                    "advArrow": 4,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 10,
+                    "combo": 718,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 10.5,
+                    "combo": 722,
+                    "special": 51
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 218,
+                    "advCircle": 50,
+                    "leftRightCircle": 28,
+                    "square": 102,
+                    "hold": 40,
+                    "advHold": 14,
+                    "arrow": 108,
+                    "advArrow": 103,
+                    "leftRightArrow": 18
+                },
+                "basic": {
+                    "level": 13,
+                    "combo": 873,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 14,
+                    "combo": 976,
+                    "special": 90
+                }
+            }
+        }
+    },
+    {
+        "id": "143",
+        "title": {
+            "ja": "アマルガム True Lab REMIX"
+        },
+        "artist": {
+            "ja": "Toby Fox, Arranged by Tsuchiya Shohei"
+        },
+        "coverSourceUrl": "https://groovecoaster.link/images/songs/fp/undertale/amalgam-true-lab-remix/jacket.webp",
+        "bpm": 179,
+        "genre": "music-game",
+        "updateAt": { "kind": "dlc", "number": 7, "date": "2026-12-17" },
+        "charts": {
+            "easy": {
+                "notes": {
+                    "circle": 121,
+                    "advCircle": 4,
+                    "leftRightCircle": 0,
+                    "square": 0,
+                    "hold": 25,
+                    "advHold": 0,
+                    "arrow": 0,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 2,
+                    "combo": 278,
+                    "special": 34
+                },
+                "advanced": {
+                    "level": 2,
+                    "combo": 278,
+                    "special": 34
+                }
+            },
+            "normal": {
+                "notes": {
+                    "circle": 203,
+                    "advCircle": 2,
+                    "leftRightCircle": 0,
+                    "square": 21,
+                    "hold": 10,
+                    "advHold": 4,
+                    "arrow": 12,
+                    "advArrow": 0,
+                    "leftRightArrow": 0
+                },
+                "basic": {
+                    "level": 6,
+                    "combo": 328,
+                    "special": 41
+                },
+                "advanced": {
+                    "level": 6,
+                    "combo": 328,
+                    "special": 41
+                }
+            },
+            "hard": {
+                "notes": {
+                    "circle": 182,
+                    "advCircle": 47,
+                    "leftRightCircle": 14,
+                    "square": 12,
+                    "hold": 16,
+                    "advHold": 2,
+                    "arrow": 68,
+                    "advArrow": 18,
+                    "leftRightArrow": 4
+                },
+                "basic": {
+                    "level": 8,
+                    "combo": 457,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 9,
+                    "combo": 475,
+                    "special": 50
+                }
+            },
+            "master": {
+                "notes": {
+                    "circle": 263,
+                    "advCircle": 34,
+                    "leftRightCircle": 0,
+                    "square": 80,
+                    "hold": 13,
+                    "advHold": 2,
+                    "arrow": 133,
+                    "advArrow": 49,
+                    "leftRightArrow": 14
+                },
+                "basic": {
+                    "level": 12.5,
+                    "combo": 680,
+                    "special": null
+                },
+                "advanced": {
+                    "level": 13,
+                    "combo": 729,
+                    "special": 57
+                }
+            }
+        }
     }
 ]
