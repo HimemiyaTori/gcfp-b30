@@ -639,7 +639,6 @@
             "login_required": "サイトアカウントにログインしてください",
             "account_changed": "別のタブでアカウントが変更されました。再読み込みしてください",
             "client_update_required": "ページを更新してください。端末内のデータは保持されます",
-            "protocol_mismatch": "ページを更新してください。端末内のデータは保持されます",
             "invalid_nickname": "制御文字を含まない 40 文字以内で入力してください",
             "invalid_avatar": "10 MB 以下の PNG・JPEG・WebP を選択してください",
             "too_large": "画像が大きすぎます。小さな画像を選択してください",

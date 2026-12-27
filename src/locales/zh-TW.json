@@ -639,7 +639,6 @@
             "login_required": "請先登入站內帳號",
             "account_changed": "帳號已在其他頁面切換，請重新整理",
             "client_update_required": "頁面版本需要更新，請重新整理；本機資料仍保留",
-            "protocol_mismatch": "頁面版本需要更新，請重新整理；本機資料仍保留",
             "invalid_nickname": "暱稱最多 40 個字元，不能含控制字元",
             "invalid_avatar": "請選擇不超過 10 MB 的 PNG、JPEG 或 WebP 圖片",
             "too_large": "頭像過大，請選擇較小的圖片",

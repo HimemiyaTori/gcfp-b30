@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { liveQuery } from 'dexie'
+import Dexie, { liveQuery } from 'dexie'
 import { database } from '../../db/database'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -16,7 +16,10 @@ import { errorMessage } from '../../i18n'
 const emit = defineEmits<{ notify: [message: string, title?: string]; view: [] }>()
 const { t } = useI18n()
 const localCount = ref(0)
-const localSubscription = liveQuery(() => database.scoreHistory.filter(row => !!row.syncIssue && row.userId === siteAccount.user?.id).count())
+const localSubscription = liveQuery(() => {
+    const id = siteAccount.user?.id
+    return id ? database.scoreHistory.where('[userId+syncIssue]').between([id, Dexie.minKey], [id, Dexie.maxKey]).count() : 0
+})
     .subscribe({next:count => { localCount.value = count }, error:() => { localCount.value = 0 }})
 onUnmounted(() => localSubscription.unsubscribe())
 const loginDialog = ref<InstanceType<typeof AccountAuthDialog>>()
@@ -71,7 +74,7 @@ async function perform(kind: string, work: () => Promise<void>) {
             <div class="account-description">
                 <h3>{{ t('scoreSync.title') }}</h3>
                 <p v-if="localCount" class="error">{{ t('scoreSync.localOnlyWarning', { count:localCount }) }}</p>
-                <p v-if="sync.error" class="error" role="alert">{{ t(sync.error === 'client_update_required' ? 'siteAccount.errors.protocol_mismatch' : sync.error === 'chart_exists' ? 'errors.chartExists' : 'scoreSync.failed') }}</p>
+                <p v-if="sync.error" class="error" role="alert">{{ t(sync.error === 'client_update_required' ? 'siteAccount.errors.client_update_required' : sync.error === 'chart_exists' ? 'errors.chartExists' : 'scoreSync.failed') }}</p>
                 <p v-else role="status">{{ sync.busy ? t('scoreSync.busy') : sync.lastSuccess ? t('scoreSync.done', { time:new Date(sync.lastSuccess).toLocaleString() }) : t('scoreSync.note') }}</p>
             </div>
             <button class="button secondary" :disabled="sync.busy" @click="synchronize()">{{ t('scoreSync.now') }}</button>

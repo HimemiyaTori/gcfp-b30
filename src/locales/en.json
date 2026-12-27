@@ -639,7 +639,6 @@
             "login_required": "Sign in to your site account first.",
             "account_changed": "The account changed in another tab. Reload this page.",
             "client_update_required": "Reload to update this page. Your local data is kept.",
-            "protocol_mismatch": "Reload to update this page. Your local data is kept.",
             "invalid_nickname": "Use up to 40 characters without control characters.",
             "invalid_avatar": "Choose a PNG, JPEG or WebP image up to 10 MB.",
             "too_large": "The avatar is too large. Choose a smaller image.",
