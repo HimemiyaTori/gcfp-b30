@@ -43,6 +43,7 @@ jobs:
                   corepack yarn test
                   corepack yarn check:worker
                   corepack yarn test:account-runtime
+                  corepack yarn test:sync
                   corepack yarn test:album-runtime
 
             - name: Build server version
@@ -54,6 +55,7 @@ jobs:
               run: |
                   corepack yarn playwright install --with-deps chromium
                   corepack yarn test:account-browser
+                  corepack yarn test:sync-browser
 
             - name: Build GitHub Pages version
               run: corepack yarn build

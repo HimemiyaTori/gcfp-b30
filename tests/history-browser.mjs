@@ -26,7 +26,9 @@ try {
         await excel.locator('.excel-summary, [role=alert]').first().waitFor()
         assert.equal(await excel.locator('[role=alert]').count(), 0, await excel.textContent())
         const text = await excel.textContent()
-        await excel.getByRole('button', { name: confirm ? '确认导入' : '取消', exact: true }).click()
+        await excel.getByRole('button', { name: confirm ? '确认导入' : '取消', exact: true }).click().catch(async cause => {
+            throw new Error([await excel.innerText(), ...errors].join('\n'), { cause })
+        })
         if (confirm === 'failure') {
             await excel.getByRole('alert').waitFor()
             assert.match(await excel.textContent(), /整批未写入/)

@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { ACCOUNT_KEY, accountContext, storedAccount, type AccountProfile } from '../../db/accountContext'
+import { ACCOUNT_KEY, accountContext, currentContext, storedAccount, type AccountProfile } from '../../db/accountContext'
 import { AccountError } from '../errors'
 import { accountRequest } from './api'
 import { errorMessage } from '../../i18n'
@@ -17,15 +17,19 @@ export const siteAccount = reactive({ user: storedAccount(), authenticated: fals
 let initialized: Promise<void> | undefined
 
 async function applyAccount(user?: AccountProfile) {
+    // 其他标签页已完成登录切换时，不能用旧请求的响应恢复原账号
+    if (!currentContext()) { location.reload(); return }
     const changing = user?.id !== accountContext.userId
     try {
-        if (user) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(user))
+        if (user) localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ ...user, contextId: changing ? crypto.randomUUID() : accountContext.generation }))
         else localStorage.removeItem(ACCOUNT_KEY)
     } catch { throw new AccountError('storage_unavailable') }
     if (changing) {
         const [album, manual] = await Promise.all([import('../album/controller'), import('../ocr/importer')])
         album.cancel()
         manual.cancelManualImport()
+        const { database } = await import('../../db/database')
+        await database.recognitionRuns.clear().catch(() => {})
         // 账号数据库实例不在运行中替换，刷新同时销毁旧弹窗、模型任务和 liveQuery 订阅
         location.reload()
         return
@@ -64,7 +68,7 @@ export async function refreshAccount() {
 export function initializeAccount() {
     initialized ??= (async () => {
         window.addEventListener('storage', event => {
-            if (event.key === ACCOUNT_KEY && storedAccount()?.id !== accountContext.userId) location.reload()
+            if ((event.key === ACCOUNT_KEY || event.key === null) && !currentContext()) location.reload()
         })
         window.addEventListener('online', () => { if (siteAccount.user) void refreshAccount() })
         if (siteAccount.user) await refreshAccount()
@@ -107,6 +111,11 @@ export function finishOnboarding() {
 export function dismissCompletion() {
     siteAccount.completion = undefined
     try { sessionStorage.removeItem(COMPLETION_KEY) } catch {}
+}
+export async function deleteAccount() {
+    await accountRequest('account','DELETE',{ confirm: accountContext.userId })
+    dismissCompletion()
+    await applyAccount()
 }
 export async function logout() {
     if (siteAccount.user) {

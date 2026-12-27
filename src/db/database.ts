@@ -1,9 +1,12 @@
+import type { Pending, SyncState } from '../core/sync/outbox'
 import Dexie, { type Table } from 'dexie'
 import type { ScoreRecord, ScoreHistory, RatingSnapshot, RatingCalculationMetadata, RecognitionRun, RecognitionSource } from './models'
 import type { AlbumItem, AlbumState, ChartProtection } from './albumModels'
 import { localDay } from '../core/rating/calendar'
 import { databaseName } from './accountContext'
 export class ScoreDatabase extends Dexie {
+    outbox!: Table<Pending, number>
+    syncState!: Table<SyncState, string>
     scores!: Table<ScoreRecord, number>
     scoreHistory!: Table<ScoreHistory, number>
     ratingSnapshots!: Table<RatingSnapshot, number>
@@ -56,6 +59,14 @@ export class ScoreDatabase extends Dexie {
             }
             await table.clear()
             await table.bulkPut([...daily.values()])
+        })
+        this.version(7).stores({
+            scoreHistory: '++id,&historyKey,songId,chartId,source,importedAt,playedAt,[songId+playedAt],[chartId+importedAt],[chartId+playedAt],[chartId+importedAt+historyKey]',
+            outbox: '++id,&operation.mutationId,operation.row.historyKey,userId',
+            syncState: '&key',
+        }).upgrade(async transaction => {
+            await transaction.table('scoreHistory').toCollection().modify(row => { row.historyKey = crypto.randomUUID() })
+            await transaction.table('metadata').delete('calculation')
         })
     }
 }

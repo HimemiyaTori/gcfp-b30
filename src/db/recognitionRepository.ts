@@ -1,3 +1,4 @@
+import { currentContext } from './accountContext'
 import { liveQuery } from 'dexie'
 import { onUnmounted, shallowRef } from 'vue'
 import { database } from './database'
@@ -13,6 +14,7 @@ export async function saveRecognition(key: RecognitionSource, jobs: ImportJob[],
     await database.transaction('rw', database.recognitionRuns, database.albumState, async () => {
         const state = await database.albumState.get('album')
         if (context && ((state?.datasetEpoch ?? 0) !== context.datasetEpoch || (context.bindingGeneration !== undefined && state?.bindingGeneration !== context.bindingGeneration))) return
+        if (!currentContext()) return
         await database.recognitionRuns.put({
             key,
             finishedAt: Date.now(),

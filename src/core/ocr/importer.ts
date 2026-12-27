@@ -56,6 +56,8 @@ export async function startManualImport(files: File[]) {
         }
     })()
     try {
+        if (import.meta.env.VITE_SERVER === '1') await (await import('../sync/controller')).beforeRecognition()
+        current.signal.throwIfAborted()
         epoch = (await database.albumState.get('album'))?.datasetEpoch ?? 0
         // 清空成绩后停止旧批次，入库事务还会再次校验代次
         subscription = liveQuery(async () => (await database.albumState.get('album'))?.datasetEpoch ?? 0).subscribe({

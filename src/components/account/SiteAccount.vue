@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { liveQuery } from 'dexie'
+import { database } from '../../db/database'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LogIn, LogOut, Mail, Pencil, UserRound } from 'lucide-vue-next'
 import AccountAvatar from '../common/AccountAvatar.vue'
 import NintendoAccount from '../album/NintendoAccount.vue'
 import AccountAuthDialog from './AccountAuthDialog.vue'
 import AccountProfileDialog from './AccountProfileDialog.vue'
-import { logout, refreshAccount, siteAccount } from '../../core/account/controller'
+import { sync, synchronize } from '../../core/sync/controller'
+import { deleteAccount, logout, refreshAccount, siteAccount } from '../../core/account/controller'
 import { AccountError } from '../../core/errors'
 import { errorMessage } from '../../i18n'
 
 const emit = defineEmits<{ notify: [message: string, title?: string]; view: [] }>()
 const { t } = useI18n()
+const localCount = ref(0)
+const localSubscription = liveQuery(() => database.scoreHistory.filter(row => !!row.syncIssue && row.userId === siteAccount.user?.id).count())
+    .subscribe({next:count => { localCount.value = count }, error:() => { localCount.value = 0 }})
+onUnmounted(() => localSubscription.unsubscribe())
 const loginDialog = ref<InstanceType<typeof AccountAuthDialog>>()
 const profileDialog = ref<InstanceType<typeof AccountProfileDialog>>()
 const logoutDialog = ref<HTMLDialogElement>()
@@ -20,6 +27,10 @@ const name = computed(() => siteAccount.user?.nickname || siteAccount.user?.emai
 const initial = computed(() => Array.from(name.value)[0]?.toUpperCase() || 'FP')
 onMounted(() => { if (!siteAccount.loading) void refreshAccount() })
 
+function removeAccount() {
+    if (prompt(t('scoreSync.deleteWarning', { email:siteAccount.user?.email })) === siteAccount.user?.email)
+        void perform('delete',deleteAccount)
+}
 function openLogin() { loginDialog.value?.open() }
 async function perform(kind: string, work: () => Promise<void>) {
     if (pending.value) return
@@ -56,7 +67,19 @@ async function perform(kind: string, work: () => Promise<void>) {
             </div>
         </template>
         <p v-if="siteAccount.error || (error && !logoutDialog?.open)" class="error account-feedback" role="alert">{{ siteAccount.error || error }}</p>
+        <div v-if="siteAccount.authenticated" class="setting-row">
+            <div class="account-description">
+                <h3>{{ t('scoreSync.title') }}</h3>
+                <p v-if="localCount" class="error">{{ t('scoreSync.localOnlyWarning', { count:localCount }) }}</p>
+                <p v-if="sync.error" class="error" role="alert">{{ t(sync.error === 'client_update_required' ? 'siteAccount.errors.protocol_mismatch' : sync.error === 'chart_exists' ? 'errors.chartExists' : 'scoreSync.failed') }}</p>
+                <p v-else role="status">{{ sync.busy ? t('scoreSync.busy') : sync.lastSuccess ? t('scoreSync.done', { time:new Date(sync.lastSuccess).toLocaleString() }) : t('scoreSync.note') }}</p>
+            </div>
+            <button class="button secondary" :disabled="sync.busy" @click="synchronize()">{{ t('scoreSync.now') }}</button>
+        </div>
         <NintendoAccount v-if="siteAccount.authenticated" embedded @notify="(message, title) => emit('notify', message, title)" @view="emit('view')" />
+        <div v-if="siteAccount.authenticated" class="setting-row">
+            <button class="button secondary danger-button" :disabled="!!pending || sync.busy" @click="removeAccount">{{ t('scoreSync.delete') }}</button>
+        </div>
     </section>
     <AccountAuthDialog ref="loginDialog" />
     <AccountProfileDialog ref="profileDialog" @notify="message => emit('notify', message)" @reauthenticate="loginDialog?.open(siteAccount.user?.hasPassword === false ? 'code' : 'password')" />

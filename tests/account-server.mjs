@@ -82,7 +82,8 @@ export async function createAccountServer({ runtimeMode = true, externalFetch, a
     const db = await runtime.getD1Database('DB')
     for (const name of (await readdir(new URL('../worker/migrations/', import.meta.url))).filter(name => name.endsWith('.sql')).sort()) {
         const sql = await readFile(new URL(`../worker/migrations/${name}`, import.meta.url), 'utf8')
-        await db.batch(sql.split(';').map(part => part.trim()).filter(Boolean).map(part => db.prepare(part)))
+        const statements = /^CREATE TRIGGER /m.test(sql) ? [sql] : sql.split(';')
+        await db.batch(statements.map(part => part.trim()).filter(Boolean).map(part => db.prepare(part))).catch(error => { throw new Error(name, { cause: error }) })
     }
     const server = createServer(async (incoming, outgoing) => {
         try {

@@ -456,7 +456,7 @@
         "features": {
             "auto": "開啟網頁自動更新",
             "local": "截圖僅在本機辨識",
-            "private": "成績只保存在本機"
+            "private": "截圖在本機辨識，登入後同步成績"
         },
         "bind": "綁定 Nintendo 帳號",
         "notConfigured": "相簿服務尚未設定，暫時無法綁定或更新。本機成績與手動登錄不受影響。",
@@ -501,7 +501,7 @@
             },
             "storage": {
                 "title": "憑證與成績保存",
-                "text": "Nintendo 登入憑據與續期快取會加密儲存在本站伺服器並關聯目前站內帳號，網頁腳本無法讀取；在其他裝置登入本站帳號後可自動恢復綁定，登出不會解除綁定。辨識成績目前僅保存在本機。"
+                "text": "Nintendo 登入憑據與續期快取會加密儲存在本站伺服器並關聯目前站內帳號，網頁腳本無法讀取；在其他裝置登入本站帳號後可自動恢復綁定，登出不會解除綁定。截圖在本機辨識，登入後同步成績"
             },
             "scope": {
                 "title": "讀取範圍",
@@ -560,6 +560,29 @@
             "view": "查看詳情"
         }
     },
+    "scoreSync": {
+        "localOnly": "僅本機",
+        "localOnlyWarning": "有 {count} 筆成績因衝突、綁定變更或清空前提交結果不明，僅保留在本機。請在歌曲歷史中核對，切換帳號前請另行儲存。",
+        "title": "成績同步",
+        "now": "立即同步",
+        "busy": "正在同步…",
+        "done": "上次同步 {time}",
+        "note": "登入後成績歷史會同步至雲端，每日趨勢僅保存在本機。",
+        "failed": "無法完成同步，請檢查網路或帳號後重試。",
+        "choose": "如何處理本機成績？",
+        "explain": "本機有尚未歸屬的成績。請選擇如何與 {email} 的雲端成績對齊。合併會保留雙方歷史。",
+        "local": "保留本機",
+        "remote": "保留雲端",
+        "merge": "合併",
+        "localWarning": "永久清空雲端成績，改用本機尚未歸屬的成績？",
+        "remoteWarning": "永久刪除本機尚未歸屬的成績，改用雲端成績？",
+        "clearTitle": "清空雲端成績",
+        "clearDescription": "永久刪除此帳號的雲端成績及本機全部成績、歷史、每日趨勢與相簿處理記錄。其他裝置同步時會移除舊成績。保留帳號與 Nintendo 綁定，截圖可能重新匯入。",
+        "clearDone": "已清空雲端與本機成績。",
+        "clearFailed": "清空未完成。請關閉對話框，連線同步並核對成績後重新確認。",
+        "delete": "刪除帳號",
+        "deleteWarning": "將永久刪除帳號、雲端成績及綁定，並登出所有裝置。本機成績保留。請輸入 {email} 確認。"
+    },
     "siteAccount": {
         "title": "站內帳號",
         "welcome": "登入 Groove Archive",
@@ -593,7 +616,7 @@
         "resetAvatar": "使用預設頭像",
         "expired": "登入已過期，此裝置的帳號資料仍保留。重新登入後可繼續使用 Nintendo 相簿",
         "relogin": "重新登入",
-        "logoutDescription": "登出後停止目前辨識並返回訪客資料。此帳號的本機成績與 NS 綁定會保留，重新登入即可恢復",
+        "logoutDescription": "登出後停止辨識與同步，本機成績仍可見。再次登入同一帳號時繼續同步。換帳號將捨棄舊帳號尚未提交的變更。",
         "migrationDescription": "偵測到舊版儲存在此瀏覽器的 Nintendo 綁定，可移入目前站內帳號",
         "migrationConsent": "同意將 Nintendo 憑據加密儲存在本站伺服器，供此帳號在不同裝置恢復綁定與續期",
         "migrate": "移入 Nintendo 綁定",
@@ -615,6 +638,7 @@
             "email_send_uncertain": "郵件傳送結果尚不確定，請先檢查收件匣，稍後可重試",
             "login_required": "請先登入站內帳號",
             "account_changed": "帳號已在其他頁面切換，請重新整理",
+            "client_update_required": "頁面版本需要更新，請重新整理；本機資料仍保留",
             "protocol_mismatch": "頁面版本需要更新，請重新整理；本機資料仍保留",
             "invalid_nickname": "暱稱最多 40 個字元，不能含控制字元",
             "invalid_avatar": "請選擇不超過 10 MB 的 PNG、JPEG 或 WebP 圖片",

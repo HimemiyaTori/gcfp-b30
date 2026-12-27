@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+const { songLibraryVersion: libraryVersion } = JSON.parse(await readFile(new URL('../src/data/metadata.json',import.meta.url),'utf8'))
+function mockHistory() {
+    let rows = [], datasetEpoch = 0
+    return request => {
+        const path = new URL(request.url()).pathname
+        if (path === '/api/sync/history') return { datasetEpoch, resetGuard:'empty', rows, count:rows.length, libraryVersion }
+        if (path === '/api/history/reset') {
+            rows = []
+            return { datasetEpoch:++datasetEpoch }
+        }
+        if (path === '/api/sync/mutations') return { results:request.postDataJSON().operations.map(({row,mutationId}) => {
+            rows.push(row)
+            return { status:'applied', row,mutationId }
+        }) }
+        if (path === '/api/album/seen') return { mediaIds:[] }
+    }
+}
 const origin = process.env.ALBUM_URL || 'http://127.0.0.1:5175'
 const sample = (path) =>
     readFile(new URL(`./score images/${path}`, import.meta.url))
@@ -44,15 +61,19 @@ try {
         ...(bound
             ? {
                   accountId: 'test-user',
+                  generation: 1,
                   bindingId: 'binding-1',
                   nickname: '测试玩家',
               }
             : {}),
     })
+    const syncResponse = mockHistory()
     const observed = []
     await context.route('**/api/**', async (route) => {
         const request = route.request()
         const path = new URL(request.url()).pathname
+        const response = syncResponse(request)
+        if (response) return route.fulfill({json:response})
         observed.push(`${request.method()} ${path}`)
         if (path === '/api/album/content') {
             const ticket = request.postDataJSON().ticket
@@ -133,7 +154,7 @@ try {
     await account
         .getByRole('button', { name: '绑定 Nintendo 账号', exact: true })
         .click()
-    const bind = page.locator('.bind-dialog')
+    const bind = page.locator('.bind-dialog[open]')
     await bind.getByRole('heading', { name: '非官方接入' }).waitFor()
     const agree = bind.getByRole('button', { name: '同意并继续', exact: true })
     assert.equal(await agree.isDisabled(), true)
@@ -256,11 +277,11 @@ try {
     )
     await page.locator('.history-table tbody tr').first().getByText('1,027,499', { exact: false }).waitFor()
 
-    // 清空成绩后，已处理过的截图不会重新录入
+    // 清空成绩后，当前仍可见的截图可再次录入
     await page.evaluate(() => {
         location.hash = '#settings'
     })
-    await page.getByRole('button', { name: '清空数据', exact: true }).click()
+    await page.getByRole('button', { name: '清空云端成绩', exact: true }).click()
     await page
         .getByRole('button', { name: '确认清空全部成绩', exact: true })
         .click()
@@ -270,9 +291,9 @@ try {
     await update.waitFor({ timeout: 15000 })
     await update.click()
     await page
-        .getByText('Nintendo 相册中没有新的 GCFP 截图。', { exact: true })
-        .waitFor()
-    assert.equal((await state()).history.length, 0)
+        .getByText(/已处理 3 张截图，新增历史 2 条/)
+        .waitFor({timeout:180000})
+    assert.equal((await state()).history.length, 2)
 
     // 下载失败的截图在识别弹窗显示原因，最近识别中提示未录入，可手动重试后录入
     media.push(entry('retry-1', 'retry', '2026-09-24T10:00:00Z'))
@@ -302,7 +323,7 @@ try {
         })
         .waitFor({ timeout: 180000 })
     const third = await state()
-    assert.equal(third.history.length, 1)
+    assert.equal(third.history.length, 3)
     assert.equal(third.history[0].chartId, '9-basic-hard')
     await failures.waitFor({ state: 'hidden' })
 
@@ -330,7 +351,7 @@ try {
         releaseMedia()
         pendingMedia = undefined
     }
-    assert.equal((await state()).history.length, 1)
+    assert.equal((await state()).history.length, 3)
     await account
         .getByRole('button', { name: '绑定 Nintendo 账号', exact: true })
         .click()
@@ -344,9 +365,10 @@ try {
     // 凭据锁被其他操作占用时，清空成绩仍能取消正在排队的更新
     const lockedContext = await browser.newContext({ locale: 'zh-CN' })
     await lockedContext.addInitScript(() => localStorage.setItem('groove-account-profile', JSON.stringify({ id: 'locked-site-user', email: 'locked@example.test', nickname: '' })))
-    await lockedContext.route('**/api/**', route => route.fulfill({ json: new URL(route.request().url()).pathname === '/api/account'
+    const lockedSync = mockHistory()
+    await lockedContext.route('**/api/**', route => route.fulfill({ json: lockedSync(route.request()) ?? (new URL(route.request().url()).pathname === '/api/account'
         ? { user: { id: 'locked-site-user', email: 'locked@example.test', nickname: '' } }
-        : { configured: true, status: 'unbound', accountId: undefined, media: [] } }))
+        : { configured: true, status: 'unbound', accountId: undefined, media: [] }) }))
     const lockedPage = await lockedContext.newPage()
     lockedPage.on('pageerror', error => errors.push(error.message))
     await lockedPage.goto(`${origin}#settings`)
@@ -367,7 +389,7 @@ try {
     try {
         await lockedPage.getByRole('button', { name: '更新成绩', exact: true }).click()
         await lockedPage.getByRole('button', { name: '更新中…', exact: true }).waitFor()
-        await lockedPage.getByRole('button', { name: '清空数据', exact: true }).click()
+        await lockedPage.getByRole('button', { name: '清空云端成绩', exact: true }).click()
         await lockedPage.getByRole('button', { name: '确认清空全部成绩', exact: true }).click()
         await lockedPage.getByRole('button', { name: '更新成绩', exact: true }).waitFor({ timeout: 5000 })
         assert.equal(await lockedPage.locator('.account-alert[role=alert]').count(), 0)

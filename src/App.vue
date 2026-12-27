@@ -30,10 +30,18 @@ import { useRecognitionStore } from './stores/recognition'
 const recognition = useRecognitionStore()
 const account = shallowRef<{ user?: AccountProfile }>()
 const SiteAccount = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/account/SiteAccount.vue')) : undefined
+const SyncChoice = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/account/SyncChoice.vue')) : undefined
 const AlbumSync = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/album/AlbumSync.vue')) : undefined
 if (import.meta.env.VITE_SERVER === '1') void import('./core/account/controller').then(async module => {
     account.value = module.siteAccount
     await module.initializeAccount()
+    const { startSync, sync } = await import('./core/sync/controller')
+    watch(() => sync.error, code => {
+        if (code === 'client_update_required') notify(t('siteAccount.errors.client_update_required'))
+        if (code === 'chart_exists') notify(t('errors.chartExists'))
+        if (code === 'binding_changed') notify(t('album.stale'))
+    })
+    startSync()
     const album = await import('./core/album/controller')
     album.initializeAlbum()
 })
@@ -237,6 +245,7 @@ watch(page, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
             :can-write="canWrite"
             @notify="notify"
         />
+        <component :is="SyncChoice" v-if="SyncChoice" />
         <ClearScoresDialog
             ref="clearDialog"
             :can-write="canWrite"

@@ -132,10 +132,11 @@ async function chooseAvatar(dialog) {
     await dialog.getByLabel('上传头像', { exact: true }).setInputFiles({ name: 'my-avatar.png', mimeType: 'image/png', buffer: avatar })
     await dialog.locator('.profile-preview img[src^="blob:"]').waitFor()
 }
-async function addScore(page, score) {
+async function addScore(page, score, difficulty = 'master') {
     await page.goto(app.origin + '/#scores')
     await page.getByRole('button', { name: '手动新增', exact: true }).click()
     const dialog = page.locator('dialog[open]')
+    await dialog.getByRole('button',{name:new RegExp(difficulty,'i')}).click()
     await dialog.getByLabel('Score', { exact: true }).fill(String(score))
     await dialog.getByRole('button', { name: '保存成绩', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
@@ -204,7 +205,7 @@ try {
     assert.equal(metadata.width, 256)
     assert.equal(metadata.height, 256)
     assert.ok(Buffer.from(uploaded.data).length <= 100 * 1024)
-    await addScore(page, 900000)
+    await addScore(page, 900000, 'hard')
     assert.deepEqual((await history(page, 'groove-archive-fp-history')).map(row => row.score), [1000000, 900000])
     const second = await context()
     await app.db.prepare('DELETE FROM account_limits').run()

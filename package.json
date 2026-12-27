@@ -24,6 +24,8 @@
         "db:migrate:local": "wrangler d1 migrations apply gcfp-accounts --local",
         "db:migrate:preview": "wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc",
         "auth:schema": "tsx scripts/generate-auth-schema.mjs",
+        "test:sync": "tsx tests/sync-worker.mjs",
+        "test:sync-browser": "tsx tests/sync-browser.mjs",
         "test:account": "tsx tests/account-worker.mjs --node",
         "test:account-runtime": "tsx tests/account-worker.mjs",
         "test:account-browser": "tsx tests/account-browser.mjs",

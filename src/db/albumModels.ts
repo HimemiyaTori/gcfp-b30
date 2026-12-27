@@ -4,6 +4,7 @@ export interface AlbumState {
     key: 'album'
     accountId?: string
     bindingId?: string
+    remoteGeneration?: number
     nickname?: string
     avatarUrl?: string
     datasetEpoch: number
@@ -16,6 +17,8 @@ export interface AlbumState {
     autoImport: boolean
 }
 export interface AlbumItem {
+    userId?: string
+    cloudEpoch?: number
     accountId: string
     mediaId: string
     applicationId: string

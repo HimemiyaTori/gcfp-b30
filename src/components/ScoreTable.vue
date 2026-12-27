@@ -186,6 +186,7 @@ async function changePage(page: number) {
                     <td class="num score-num">
                         <template v-if="isPlayedChart(s)">
                             {{ s.score.toLocaleString('en-US') }}
+                            <small v-if="s.syncIssue" class="error">{{ t('scoreSync.localOnly') }}</small>
                             <small>{{ s.ap ? 'AP' : s.fc ? 'FC' : '' }}{{ s.maxChain !== undefined ? ` · Max Chain ${s.maxChain}` : '' }}</small>
                         </template>
                         <span v-else>—</span>
@@ -260,6 +261,7 @@ async function changePage(page: number) {
                 <div class="score-card-footer">
                     <div v-if="isPlayedChart(s)" class="score-card-result">
                         <span class="score-num">{{ s.score.toLocaleString('en-US') }}</span>
+                        <small v-if="s.syncIssue" class="error">{{ t('scoreSync.localOnly') }}</small>
                         <span class="rank">{{ getRankByScore(s.score) }}</span>
                         <span v-if="s.ap || s.fc" class="score-card-status">{{ s.ap ? 'AP' : 'FC' }}</span>
                     </div>

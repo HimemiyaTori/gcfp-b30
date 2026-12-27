@@ -456,7 +456,7 @@
         "features": {
             "auto": "Updates when you open the site",
             "local": "Recognition runs on this device",
-            "private": "Scores stay on this device"
+            "private": "Screenshots are processed locally. Scores sync when signed in."
         },
         "bind": "Link Nintendo Account",
         "notConfigured": "The album service is not configured, so linking and updates are unavailable. Local scores and manual imports are unaffected.",
@@ -501,7 +501,7 @@
             },
             "storage": {
                 "title": "Credentials and scores",
-                "text": "Encrypted Nintendo credentials and renewal cache are stored on this server under your site account, unreadable by page scripts. Signing in on another device restores the link. Signing out does not unlink Nintendo. Recognized scores currently stay on this device."
+                "text": "Encrypted Nintendo credentials and renewal cache are stored on this server under your site account, unreadable by page scripts. Signing in on another device restores the link. Signing out does not unlink Nintendo. Screenshots are processed locally. Scores sync when signed in."
             },
             "scope": {
                 "title": "What is read",
@@ -560,6 +560,29 @@
             "view": "Details"
         }
     },
+    "scoreSync": {
+        "localOnly": "Local only",
+        "localOnlyWarning": "{count} scores are local only due to a conflict, a changed link or an unconfirmed upload before a reset. Check song history and save a copy before switching accounts.",
+        "title": "Score sync",
+        "now": "Sync now",
+        "busy": "Syncing…",
+        "done": "Last synced {time}",
+        "note": "Score history syncs when signed in. Daily trends stay on this device.",
+        "failed": "Sync incomplete. Check your connection and account, then retry.",
+        "choose": "Choose which scores to keep",
+        "explain": "This device has scores without an owner. Choose how to sync them with {email}. Merging keeps both histories.",
+        "local": "Keep local",
+        "remote": "Keep cloud",
+        "merge": "Merge",
+        "localWarning": "Permanently replace cloud history with unassigned local scores?",
+        "remoteWarning": "Permanently discard unassigned local scores and use cloud history?",
+        "clearTitle": "Clear cloud scores",
+        "clearDescription": "Permanently delete cloud scores and all scores, history, daily trends and album processing records on this device. Other devices remove old scores on sync. Your account and Nintendo link stay active. Screenshots may be imported again.",
+        "clearDone": "Cloud and local scores cleared.",
+        "clearFailed": "Clear incomplete. Close this dialog, sync, and review your scores before confirming again.",
+        "delete": "Delete account",
+        "deleteWarning": "This permanently deletes the account, cloud scores and links and signs out all devices. Local scores remain. Type {email} to confirm."
+    },
     "siteAccount": {
         "title": "Site account",
         "welcome": "Sign in to Groove Archive",
@@ -593,7 +616,7 @@
         "resetAvatar": "Use default avatar",
         "expired": "Your session expired. Local account data is kept. Sign in again to use Nintendo albums.",
         "relogin": "Sign in again",
-        "logoutDescription": "Signing out stops recognition and returns to guest data. Local account scores and the NS link are kept for your next sign in.",
+        "logoutDescription": "Signing out stops recognition and sync. Scores remain visible. Sign back in to sync changes. Switching accounts discards pending changes for the old account.",
         "migrationDescription": "A Nintendo link from the previous version is saved in this browser. You can move it into this site account.",
         "migrationConsent": "Allow encrypted Nintendo credentials to be stored on this server to restore the link and renew authorization on other devices.",
         "migrate": "Move Nintendo link",
@@ -615,6 +638,7 @@
             "email_send_uncertain": "Delivery is unconfirmed. Check your inbox before trying again later.",
             "login_required": "Sign in to your site account first.",
             "account_changed": "The account changed in another tab. Reload this page.",
+            "client_update_required": "Reload to update this page. Your local data is kept.",
             "protocol_mismatch": "Reload to update this page. Your local data is kept.",
             "invalid_nickname": "Use up to 40 characters without control characters.",
             "invalid_avatar": "Choose a PNG, JPEG or WebP image up to 10 MB.",

@@ -1,6 +1,6 @@
 import { AlbumError, DomainError } from '../errors'
 import { accountContext } from '../../db/accountContext'
-export interface Binding { status: 'active' | 'unbound'; configured: boolean; accountId?: string; bindingId?: string; nickname?: string; avatarUrl?: string; legacyAvailable?: boolean; nextAllowedAt?: number; lastCheckedAt?: number }
+export interface Binding { generation?: number; status: 'active' | 'unbound'; configured: boolean; accountId?: string; bindingId?: string; nickname?: string; avatarUrl?: string; legacyAvailable?: boolean; nextAllowedAt?: number; lastCheckedAt?: number }
 export interface AlbumMedia { mediaId: string; applicationId: string; capturedAt: number | null; contentLength: number; expiresAt: number; ticket: string }
 export interface MediaResponse { accountId: string; bindingId: string; avatarUrl?: string; media: AlbumMedia[] }
 export async function request<T>(path: string, method = 'GET', body?: object, signal?: AbortSignal): Promise<T> {

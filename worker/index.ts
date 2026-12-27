@@ -1,3 +1,4 @@
+import { syncRoute } from './sync'
 import { CORAL, FLOW, SESSION, clearCookie, readCookie, seal, setCookie, unseal } from './cookies'
 import { Nintendo, completeAuth, startAuth, type Session } from './nintendo'
 import { ApiError, MAX_IMAGE_BYTES, configured, jsonBody, type Env } from './types'
@@ -71,7 +72,7 @@ export default {
         try {
             const origin = checkOrigin(request, env, url)
             const route = `${request.method} ${url.pathname}`
-            if (route !== 'GET /api/account/avatar' && request.headers.get('X-App-Protocol-Version') !== '1') throw new ApiError('protocol_mismatch', 426)
+            if (route !== 'GET /api/account/avatar' && request.headers.get('X-App-Protocol-Version') !== '1') return reply({ error: 'client_update_required', supported: [1] }, 426)
             if (!env.API_LIMIT) throw new ApiError('not_configured', 503)
             if (!(await env.API_LIMIT.limit({ key: `ip:${request.headers.get('cf-connecting-ip') || 'local'}` })).success) throw new ApiError('rate_limited', 429, 60)
             // 认证框架会吸收发信回调异常，按请求单独捕获后返回真实发送结果
@@ -80,6 +81,19 @@ export default {
             const auth = createAuth(env, origin, error => { deliveryFailure = error }, registration)
             if (url.pathname.startsWith('/api/auth/')) return reply(await authRoute(request, auth, env, headers, () => deliveryFailure, registration))
             const owner = await requireUser(request, auth, headers, route === 'GET /api/account')
+            if (url.pathname.startsWith('/api/sync/') || route === 'POST /api/history/reset' || route === 'POST /api/album/seen')
+                return reply(await syncRoute(route, request, env, owner))
+            if (route === 'DELETE /api/account') {
+                const user = owner.user.id
+                if (request.headers.get('X-App-Account-Id') !== user || (await jsonBody(request)).confirm !== user) throw new ApiError('account_changed',409)
+                // 外键级联清理账号资料、凭据和成绩，保留本机成绩库
+                const deleted = await env.DB.prepare(`DELETE FROM user WHERE id=?1 AND EXISTS
+                    (SELECT 1 FROM session WHERE userId=?1 AND id=?2 AND expiresAt>?3) RETURNING id`)
+                    .bind(user,owner.session.id,Date.now()).first()
+                if (!deleted) throw new ApiError('login_required',401)
+                for (const name of [SESSION, CORAL, FLOW]) clearCookie(headers, name)
+                return reply({ deleted: true })
+            }
             if (route === 'GET /api/account') return reply({ ...await accountView(env, owner.user.id), expiresAt: owner.session.expiresAt })
             if (route === 'PATCH /api/account') return reply(await updateProfile(request, env, owner))
             if (route === 'PUT /api/account/avatar') return reply(await uploadAvatar(request, env, owner))

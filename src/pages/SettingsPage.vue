@@ -7,6 +7,8 @@ import {
     uiLanguage,
     uiLanguages,
 } from '../composables/useSettings'
+import { accountContext } from '../db/accountContext'
+const cloud = !!accountContext.userId
 defineProps<{
     count: number
     historyCount: number
@@ -149,10 +151,10 @@ const { t } = useI18n()
         </div>
         <div class="setting-row local-data-row">
             <div class="local-data-copy">
-                <h3>{{ t('settings.clear') }}</h3>
+                <h3>{{ t(cloud ? 'scoreSync.clearTitle' : 'settings.clear') }}</h3>
                 <p>
                     {{
-                        t('settings.clearDescription', {
+                        t(cloud ? 'scoreSync.clearDescription' : 'settings.clearDescription', {
                             history: historyCount,
                         })
                     }}
@@ -163,7 +165,7 @@ const { t } = useI18n()
                 :disabled="!canWrite || excelBusy"
                 @click="emit('clear')"
             >
-                {{ t('settings.clearButton') }}
+                {{ t(cloud ? 'scoreSync.clearTitle' : 'settings.clearButton') }}
             </button>
         </div>
     </section>

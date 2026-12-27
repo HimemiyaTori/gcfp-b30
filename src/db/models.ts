@@ -13,10 +13,14 @@ export interface ScoreRecord extends ScoreAchievements {
     score: number
     rating: number
     source: 'ocr' | 'manual' | 'excel' | 'nso_ocr'
+    syncIssue?: string
     historyId: number
     updatedAt: number
 }
 export interface ScoreHistory extends Omit<ScoreRecord, 'historyId'> {
+    historyKey: string
+    userId?: string
+    accepted?: boolean
     playedAt?: number
     importedAt: number
     batchId: string
@@ -49,6 +53,7 @@ export interface RecognitionRun {
     jobs: RecognitionJob[]
 }
 export interface ScoreRow extends ScoreAchievements {
+    syncIssue?: string
     id: number
     songId: string
     chartId: string

@@ -1,3 +1,6 @@
+import { accountContext } from './accountContext'
+import { enqueue, checkContext, withScoreLock } from '../core/sync/outbox'
+import type { MediaKey } from '../../shared/history'
 import versions from '../data/metadata.json'
 import { songService } from '../core/song/songService'
 import { getChartRating, getTotalRating } from '../core/rating/calculator'
@@ -9,18 +12,19 @@ import { t } from '../i18n'
 import { validateScore, validateAchievements, normalizeAchievements } from '../core/score/validation'
 import { DomainError } from '../core/errors'
 import { mergeBest, scoreIdentity, selectExcelScores, type ImportedScore } from '../core/score/import'
-import { initialAlbumState } from './albumModels'
+import { initialAlbumState, type AlbumItem } from './albumModels'
 
 export function createScoreRepository(db: ScoreDatabase, library = songService, version = versions) {
-    const tables = [db.scores, db.scoreHistory, db.ratingSnapshots, db.metadata, db.albumItems, db.albumState]
+    const tables = [db.scores, db.scoreHistory, db.ratingSnapshots, db.metadata, db.albumItems, db.albumState, db.outbox, db.syncState]
+    const write = <T>(work: () => Promise<T>) => withScoreLock('shared', () => db.transaction('rw', tables, work))
     const rating = (row: ImportedScore) => {
         validateScore(row.score)
         return getChartRating(row.score, library.getChart(row.songId, row.chartId).chart.level)
     }
     const playedAt = (row: ScoreHistory) => row.playedAt ?? row.importedAt
-    const chronological = (a: ScoreHistory, b: ScoreHistory) => playedAt(a) - playedAt(b) || a.id! - b.id!
+    const chronological = (a: ScoreHistory, b: ScoreHistory) => playedAt(a) - playedAt(b) || a.importedAt - b.importedAt || (a.historyKey < b.historyKey ? -1 : a.historyKey > b.historyKey ? 1 : 0)
     const recordFrom = (entry: ScoreHistory, value = entry.rating): ScoreRecord => ({
-        id: entry.id, historyId: entry.id!, songId: entry.songId, chartId: entry.chartId,
+        id: entry.id, historyId: entry.id!, syncIssue: entry.syncIssue, songId: entry.songId, chartId: entry.chartId,
         score: entry.score, rating: value, source: entry.source, updatedAt: entry.updatedAt,
         // 旧历史保留原始完成信息，新上限只校验录入与修改，避免阻断整个成绩库
         ...normalizeAchievements(entry),
@@ -80,14 +84,15 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         if (old && old.id !== best?.id) await db.scores.delete(old.id!)
         if (best) await db.scores.put(best)
     }
-    async function append(input: ImportedScore, source: ScoreHistory['source'], batchId: string, now: number) {
+    async function append(input: ImportedScore, source: ScoreHistory['source'], batchId: string, now: number, media?: MediaKey) {
         const details = validateAchievements(input, library.getChart(input.songId, input.chartId).chart)
-        const latest = await db.scoreHistory.where('[chartId+importedAt]').between([input.chartId, Dexie.minKey], [input.chartId, Dexie.maxKey]).reverse().first()
+        const latest = await db.scoreHistory.where('[chartId+importedAt+historyKey]').between([input.chartId, Dexie.minKey], [input.chartId, Dexie.maxKey]).reverse().first()
         if (latest && scoreIdentity(latest) === scoreIdentity(input)) return undefined
         const lastPlayed = await db.scoreHistory.where('[chartId+playedAt]').between([input.chartId, Dexie.minKey], [input.chartId, Dexie.maxKey]).reverse().first()
-        const entry: ScoreHistory = { songId: input.songId, chartId: input.chartId, score: input.score, ...details, rating: rating(input), source, importedAt: now, playedAt: source === 'nso_ocr' ? input.updatedAt : now, updatedAt: input.updatedAt ?? now, batchId }
+        const entry: ScoreHistory = { historyKey: crypto.randomUUID(), userId: accountContext.userId, songId: input.songId, chartId: input.chartId, score: input.score, ...details, rating: rating(input), source, importedAt: now, playedAt: source === 'nso_ocr' ? input.updatedAt : now, updatedAt: input.updatedAt ?? now, batchId }
         const id = await db.scoreHistory.add(entry)
-        return { ...entry, id, backdated: !!lastPlayed && playedAt(entry) < playedAt(lastPlayed) }
+        await enqueue(db, entry, 'append_history', media)
+        return { ...entry, id, backdated: !!lastPlayed && playedAt(entry) <= playedAt(lastPlayed) }
     }
     async function excelPlan(rows: ImportedScore[]) {
         const chosen = selectExcelScores(rows)
@@ -95,7 +100,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         const selected: ImportedScore[] = []
         const summary = { recorded: 0, added: 0, updated: 0, skipped: chosen.duplicates, ignored: chosen.ignored }
         for (const row of chosen.rows) {
-            const latest = await db.scoreHistory.where('[chartId+importedAt]').between([row.chartId, Dexie.minKey], [row.chartId, Dexie.maxKey]).reverse().first()
+            const latest = await db.scoreHistory.where('[chartId+importedAt+historyKey]').between([row.chartId, Dexie.minKey], [row.chartId, Dexie.maxKey]).reverse().first()
             if (latest && scoreIdentity(latest) === scoreIdentity(row)) { summary.skipped++; continue }
             selected.push(row)
             summary.recorded++
@@ -106,6 +111,14 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         return { selected, summary }
     }
     return {
+        async reconcile(work: () => Promise<void>) {
+            await db.transaction('rw', [...tables, db.recognitionRuns], async () => {
+                checkContext()
+                await work()
+                await rebuildBest()
+                await saveDailySnapshot()
+            })
+        },
         async initialize() {
             await db.transaction('rw', tables, async () => {
                 const previous = await db.metadata.get('calculation')
@@ -121,7 +134,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         snapshots: () => db.ratingSnapshots.orderBy('day').toArray(),
         async previewImport(rows: ImportedScore[]) { return db.transaction('r', tables, async () => (await excelPlan(rows)).summary) },
         async importScores(rows: ImportedScore[]) {
-            return db.transaction('rw', tables, async () => {
+            return write(async () => {
                 const { selected, summary } = await excelPlan(rows)
                 const now = Date.now(), batch = crypto.randomUUID()
                 const entries: AppendedHistory[] = []
@@ -134,7 +147,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
             })
         },
         async addManual(songId: string, chartId: string, score: number, achievements: ScoreAchievements = {}) {
-            return db.transaction('rw', tables, async () => {
+            return write(async () => {
                 if (await db.scores.where('chartId').equals(chartId).count()) throw new Error(t('errors.chartExists'))
                 const entry = await append({ songId, chartId, score, ...achievements }, 'manual', crypto.randomUUID(), Date.now())
                 if (entry) await projectAppended([entry])
@@ -142,7 +155,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
             })
         },
         async addOcr(songId: string, chartId: string, score: number, achievements: ScoreAchievements = {}, signal?: AbortSignal, datasetEpoch?: number) {
-            return db.transaction('rw', tables, async () => {
+            return write(async () => {
                 signal?.throwIfAborted()
                 if (datasetEpoch !== undefined && ((await db.albumState.get('album'))?.datasetEpoch ?? 0) !== datasetEpoch) throw new DomainError('ocr.errors.canceled')
                 const transaction = Dexie.currentTransaction!
@@ -158,43 +171,62 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
             })
         },
         async edit(id: number, score: number, allowLower = false, achievements?: ScoreAchievements) {
-            return db.transaction('rw', tables, async () => {
+            return write(async () => {
                 validateScore(score)
                 const record = await db.scores.get(id)
                 if (!record) throw new Error(t('errors.scoreMissing'))
                 if (score < record.score && !allowLower) throw new Error(t('errors.lowerUnconfirmed'))
                 const details = validateAchievements(achievements ?? record, library.getChart(record.songId, record.chartId).chart)
                 if (scoreIdentity({ ...record, ...details, score }) === scoreIdentity(record)) return
-                const onlyChain = record.score === score && record.fc === details.fc && record.ap === details.ap
-                await db.scoreHistory.update(record.historyId, { score, rating: rating({ ...record, score }), ...details, updatedAt: record.source === 'nso_ocr' || onlyChain ? record.updatedAt : Date.now(), correctedAt: Date.now() })
+                const original = await db.scoreHistory.get(record.historyId)
+                if (!original) throw new Error(t('errors.scoreMissing'))
+                const now = Date.now()
+                const edited = { ...original, score, rating: rating({ ...record, score }), ...details, updatedAt: now, correctedAt: now }
+                await db.scoreHistory.put(edited)
+                await enqueue(db, edited, 'edit_history')
                 await rebuildChart(record.chartId)
                 await saveDailySnapshot()
             })
         },
         async removeHistory(id: number) {
-            await db.transaction('rw', tables, async () => {
+            await write(async () => {
                 const record = await db.scoreHistory.get(id)
                 if (!record) return
+                await enqueue(db, record, 'delete_history')
                 await db.scoreHistory.delete(id)
                 await rebuildChart(record.chartId)
                 await saveDailySnapshot()
             })
         },
-        async clear() {
+        async clear(epoch?: number) {
             await db.transaction('rw', [...tables, db.recognitionRuns], async () => {
                 const state = await db.albumState.get('album') ?? initialAlbumState()
                 await db.albumState.put({ ...state, datasetEpoch: state.datasetEpoch + 1, autoImport: false })
+                checkContext()
+                if (accountContext.userId) {
+                    if (epoch === undefined) throw new Error('epoch_required')
+                    await db.syncState.put({ key: 'current', userId: accountContext.userId, datasetEpoch: epoch })
+                } else await db.syncState.clear()
+                await db.outbox.clear()
+                await db.albumItems.clear()
                 await db.scores.clear()
                 await db.scoreHistory.clear()
                 await db.ratingSnapshots.clear()
                 await db.recognitionRuns.clear()
             })
         },
-        async commitAlbum(accountId: string, mediaId: string, candidate: ImportedScore) {
-            return db.transaction('rw', tables, async () => {
+        async commitAlbum(task: AlbumItem, candidate: ImportedScore) {
+            const { accountId, mediaId } = task
+            return write(async () => {
+                checkContext()
+                const aligned = await db.syncState.get('current')
                 const item = await db.albumItems.get([accountId, mediaId])
                 const state = await db.albumState.get('album')
-                if (!item || !state || state.accountId !== accountId || item.datasetEpoch !== state.datasetEpoch || item.bindingGeneration !== state.bindingGeneration) throw new DomainError('album.stale')
+                if (!item || !state || !aligned || aligned.userId !== accountContext.userId || task.userId !== aligned.userId ||
+                    item.userId !== task.userId || task.cloudEpoch !== aligned.datasetEpoch || item.cloudEpoch !== task.cloudEpoch ||
+                    task.datasetEpoch !== state.datasetEpoch || task.bindingGeneration !== state.bindingGeneration ||
+                    state.accountId !== accountId || item.datasetEpoch !== state.datasetEpoch || item.bindingGeneration !== state.bindingGeneration ||
+                    !item.contentHash || task.contentHash !== item.contentHash || state.remoteGeneration === undefined) throw new DomainError('album.stale')
                 if (item.stage === 'imported' || item.stage === 'skipped') return { recorded: false, updated: false }
                 if (item.stage !== 'needs_review' && item.stage !== 'pending_commit') throw new DomainError('album.stale')
                 const time = candidate.updatedAt
@@ -202,7 +234,8 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
                 const details = validateAchievements(candidate, library.getChart(candidate.songId, candidate.chartId).chart)
                 rating(candidate)
                 const old = await db.scores.where('chartId').equals(candidate.chartId).first()
-                const entry = await append({ ...candidate, ...details }, 'nso_ocr', crypto.randomUUID(), Date.now())
+                const entry = await append({ ...candidate, ...details }, 'nso_ocr', crypto.randomUUID(), Date.now(),
+                    { mediaId, accountId, contentHash: item.contentHash, bindingGeneration: state.remoteGeneration })
                 if (entry) await projectAppended([entry])
                 const id = entry?.id
                 await db.albumItems.put({ ...item, candidate: { ...candidate, ...details }, capturedAt: time!, stage: id === undefined ? 'skipped' : 'imported', historyId: id, reason: undefined })

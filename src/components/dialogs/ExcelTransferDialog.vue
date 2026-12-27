@@ -111,6 +111,8 @@ async function download(template: boolean) {
     }
 }
 function close() {
+    // 上轮关闭事件可能晚于下一份文件的预览，不能清掉新预览
+    if (dialog.value?.open) return
     preview.value = undefined
     summary.value = undefined
 }
