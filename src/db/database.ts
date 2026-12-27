@@ -68,6 +68,16 @@ export class ScoreDatabase extends Dexie {
             await transaction.table('scoreHistory').toCollection().modify(row => { row.historyKey = crypto.randomUUID() })
             await transaction.table('metadata').delete('calculation')
         })
+        this.version(8).stores({
+            ratingSnapshots: '++id,&[owner+day]',
+            scoreHistory: '++id,&historyKey,songId,chartId,source,importedAt,playedAt,[songId+playedAt],[chartId+importedAt],[chartId+playedAt],[chartId+importedAt+historyKey],[userId+syncIssue]',
+        }).upgrade(async transaction => {
+            // 旧快照只有一份，归入最后对齐的账号，没有对齐记录时归游客
+            const state = await transaction.table('syncState').get('current')
+            await transaction.table('ratingSnapshots').toCollection().modify({
+                owner: state?.userId ?? '', epoch: state?.datasetEpoch ?? 0,
+            })
+        })
     }
 }
 export const database = new ScoreDatabase(databaseName)

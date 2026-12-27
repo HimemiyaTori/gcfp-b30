@@ -1,3 +1,4 @@
+import type { ScoreHistory } from '../../db/models'
 import { database as db } from '../../db/database'
 import { scoreRepository } from '../../db/scoreRepository'
 import { accountContext } from '../../db/accountContext'
@@ -15,8 +16,10 @@ export async function choiceData(snapshot: Snapshot) {
     if (unassigned.length) return JSON.stringify(unassigned.map(toRow))
 }
 
-async function putRemote(row: HistoryRow) {
-    const local = await db.scoreHistory.where('historyKey').equals(row.historyKey).first()
+async function putRemote(row: HistoryRow, changed: Set<string>, known?: Map<string, ScoreHistory>) {
+    const local = known ? known.get(row.historyKey) : await db.scoreHistory.where('historyKey').equals(row.historyKey).first()
+    if (!local && row.deletedAt !== undefined) return
+    changed.add(row.chartId)
     if (row.deletedAt !== undefined) {
         if (local) await db.scoreHistory.delete(local.id!)
         return
@@ -34,7 +37,7 @@ async function putRemote(row: HistoryRow) {
 export async function align(snapshot: Snapshot, choice?: Choice) {
     const { datasetEpoch, rows } = snapshot
     const cloud = new Map(rows.map((row) => [row.historyKey, row]))
-    await scoreRepository.reconcile(async () => {
+    await scoreRepository.reconcile(async (changedCharts) => {
         const previous = await db.syncState.get('current')
         const same = previous?.userId === userId
         if (same && previous.datasetEpoch > datasetEpoch) throw new Error('epoch_changed')
@@ -43,15 +46,9 @@ export async function align(snapshot: Snapshot, choice?: Choice) {
             const album = (await db.albumState.get('album')) ?? initialAlbumState()
             await db.albumState.put({ ...album, datasetEpoch: album.datasetEpoch + 1 })
             await db.albumItems.clear()
-            await db.ratingSnapshots.clear()
             await db.recognitionRuns.clear()
         }
-        await db.syncState.put({
-            key: 'current',
-            userId,
-            datasetEpoch,
-            lastSuccess: same ? previous.lastSuccess : undefined,
-        })
+        if (!same || reset) await db.syncState.put({ key: 'current', userId, datasetEpoch })
         const local = await db.scoreHistory.toArray()
         const byKey = new Map(local.map((entry) => [entry.historyKey, entry]))
         const unpublished = new Map<string, Pending>()
@@ -82,6 +79,8 @@ export async function align(snapshot: Snapshot, choice?: Choice) {
                 (!entry.userId && choice === 'remote') ||
                 (entry.accepted && (reset || !cloud.has(entry.historyKey)))
             ) {
+                changedCharts.add(entry.chartId)
+                byKey.delete(entry.historyKey)
                 await db.scoreHistory.delete(entry.id!)
                 continue
             }
@@ -92,8 +91,10 @@ export async function align(snapshot: Snapshot, choice?: Choice) {
             if (!entry.syncIssue && !cloud.has(entry.historyKey) && !pending.has(entry.historyKey)) {
                 const original = unpublished.get(entry.historyKey)
                 // 旧代次回执已删除，无法区分丢失响应与从未送达，保留本机副本防止复活已清空成绩
-                if (original?.sent) await db.scoreHistory.update(entry.id!, { syncIssue: 'unconfirmed_reset' })
-                else
+                if (original?.sent) {
+                    changedCharts.add(entry.chartId)
+                    await db.scoreHistory.update(entry.id!, { syncIssue: 'unconfirmed_reset' })
+                } else
                     await enqueue(
                         db,
                         entry,
@@ -122,8 +123,9 @@ export async function align(snapshot: Snapshot, choice?: Choice) {
                 row.deletedAt === undefined
             )
                 continue
-            await putRemote(row)
+            await putRemote(row, changedCharts, byKey)
         }
+        return !same || reset
     })
 }
 
@@ -156,11 +158,12 @@ export async function accept(items: Pending[], results: Outcome[]) {
         return ''
     }
     let failure = ''
-    await scoreRepository.reconcile(async () => {
+    await scoreRepository.reconcile(async (changedCharts) => {
         for (const [index, item] of items.entries()) {
             const outcome = results[index]
             if (!(await db.outbox.get(item.id!))) continue
             const key = item.operation.row.historyKey
+            changedCharts.add(item.operation.row.chartId)
             if (outcome.status === 'rejected') {
                 if (!['chart_exists', 'binding_changed', 'missing_history'].includes(outcome.error)) {
                     failure = outcome.error
@@ -184,14 +187,14 @@ export async function accept(items: Pending[], results: Outcome[]) {
                         !(await db.scoreHistory.where('historyKey').equals(adopted.historyKey).count()) &&
                         !(await db.outbox.where('operation.row.historyKey').equals(adopted.historyKey).count())
                     )
-                        await putRemote(adopted)
+                        await putRemote(adopted, changedCharts)
                     await db.scoreHistory.where('historyKey').equals(key).delete()
                 }
                 await db.outbox.where('operation.row.historyKey').equals(key).delete()
                 continue
             }
             const newer = await db.outbox.where('operation.row.historyKey').equals(key).last()
-            if (!newer) await putRemote(outcome.row)
+            if (!newer) await putRemote(outcome.row, changedCharts)
             else await db.scoreHistory.where('historyKey').equals(key).modify({ accepted: true })
         }
     })

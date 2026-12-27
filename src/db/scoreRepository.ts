@@ -29,9 +29,19 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         // 旧历史保留原始完成信息，新上限只校验录入与修改，避免阻断整个成绩库
         ...normalizeAchievements(entry),
     })
+    const owner = accountContext.userId ?? ''
+    const trend = () => db.ratingSnapshots.where('[owner+day]').between([owner, Dexie.minKey], [owner, Dexie.maxKey])
     async function saveDailySnapshot() {
+        const state = await db.syncState.get('current')
+        // 换号后的首次对齐完成前，成绩表仍属于上一个账号
+        if ((state?.userId ?? '') !== owner) return
+        const epoch = state?.datasetEpoch ?? 0
+        let latest = await trend().last()
+        if (latest && latest.epoch !== epoch) {
+            await trend().delete()
+            latest = undefined
+        }
         const records = await db.scores.toArray()
-        const latest = await db.ratingSnapshots.orderBy('day').last()
         if (!latest && !records.length) return
         const ratings = { basic: [] as number[], advanced: [] as number[] }
         for (const record of records) ratings[library.getChart(record.songId, record.chartId).chart.mode].push(record.rating)
@@ -40,7 +50,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         const recordedAt = Date.now(), day = localDay(recordedAt)
         // 系统日期回退时也不覆盖已经保存的过去日期
         if (latest && day < latest.day) return
-        await db.ratingSnapshots.put({ ...(latest?.day === day ? { id: latest.id } : {}), day, recordedAt, basic, advanced })
+        await db.ratingSnapshots.put({ ...(latest?.day === day ? { id: latest.id } : {}), owner, epoch, day, recordedAt, basic, advanced })
     }
     async function rebuildBest() {
         const history = (await db.scoreHistory.toArray()).sort(chronological)
@@ -79,7 +89,11 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
     async function rebuildChart(chartId: string) {
         const history = (await db.scoreHistory.where('chartId').equals(chartId).toArray()).sort(chronological)
         let best: ScoreRecord | undefined
-        for (const entry of history) best = mergeBest(best, recordFrom(entry))
+        for (const entry of history) {
+            const value = rating(entry)
+            if (entry.rating !== value) await db.scoreHistory.update(entry.id!, { rating: value })
+            best = mergeBest(best, recordFrom(entry, value))
+        }
         const old = await db.scores.where('chartId').equals(chartId).first()
         if (old && old.id !== best?.id) await db.scores.delete(old.id!)
         if (best) await db.scores.put(best)
@@ -111,11 +125,15 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         return { selected, summary }
     }
     return {
-        async reconcile(work: () => Promise<void>) {
+        async reconcile(work: (changed: Set<string>) => Promise<boolean | void>) {
             await db.transaction('rw', [...tables, db.recognitionRuns], async () => {
                 checkContext()
-                await work()
-                await rebuildBest()
+                const changed = new Set<string>()
+                const baseline = await work(changed)
+                if (!changed.size && !baseline) return
+                // 少量改动按谱面重放，批量导入时一次遍历全库
+                if (changed.size > 32) await rebuildBest()
+                else for (const chart of changed) await rebuildChart(chart)
                 await saveDailySnapshot()
             })
         },
@@ -131,7 +149,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         },
         list: () => db.scores.orderBy('updatedAt').reverse().toArray(),
         history: () => db.scoreHistory.orderBy('playedAt').reverse().toArray(),
-        snapshots: () => db.ratingSnapshots.orderBy('day').toArray(),
+        snapshots: () => trend().toArray(),
         async previewImport(rows: ImportedScore[]) { return db.transaction('r', tables, async () => (await excelPlan(rows)).summary) },
         async importScores(rows: ImportedScore[]) {
             return write(async () => {
@@ -211,7 +229,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
                 await db.albumItems.clear()
                 await db.scores.clear()
                 await db.scoreHistory.clear()
-                await db.ratingSnapshots.clear()
+                await trend().delete()
                 await db.recognitionRuns.clear()
             })
         },

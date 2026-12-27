@@ -187,7 +187,7 @@ try {
         await scoreRepository.clear()
         const now = new Date(), dates = [new Date(now.getFullYear() - 1, 11, 30, 12), new Date(now.getFullYear(), 0, 2, 12), new Date(now.getFullYear(), 1, 2, 12)]
         await database.scoreHistory.bulkAdd(dates.map((date, index) => ({ songId: '1', chartId: '1-basic-hard', score: [900000, 1000000, 1040000][index], fc: false, ap: false, rating: 0, source: 'ocr', importedAt: date.getTime(), updatedAt: date.getTime(), batchId: `fixture-${index}` })))
-        await database.ratingSnapshots.bulkAdd(dates.map((date, index) => ({ day: localDay(date.getTime()), recordedAt: date.getTime(), basic: [.23, .26, .33][index], advanced: 0 })))
+        await database.ratingSnapshots.bulkAdd(dates.map((date, index) => ({ owner: '', epoch: 0, day: localDay(date.getTime()), recordedAt: date.getTime(), basic: [.23, .26, .33][index], advanced: 0 })))
         await database.metadata.clear()
         await scoreRepository.initialize()
     })
@@ -266,13 +266,13 @@ try {
     await go('scores')
     await page.evaluate(async () => {
         const { database } = await import('/src/db/database.ts')
-        window.trendOrderBy = database.ratingSnapshots.orderBy
-        database.ratingSnapshots.orderBy = () => { throw new Error('模拟走势读取失败') }
+        window.trendWhere = database.ratingSnapshots.where
+        database.ratingSnapshots.where = () => { throw new Error('模拟走势读取失败') }
         location.hash = '#home'
     })
     const trendError = page.getByRole('alert').filter({ hasText: '无法读取 Rating 走势' })
     await trendError.waitFor()
-    await page.evaluate(async () => { (await import('/src/db/database.ts')).database.ratingSnapshots.orderBy = window.trendOrderBy })
+    await page.evaluate(async () => { (await import('/src/db/database.ts')).database.ratingSnapshots.where = window.trendWhere })
     await trendError.getByRole('button', { name: '重试', exact: true }).click()
     await page.locator('.rating-trend .trend-value').waitFor()
     assert.equal(await trendError.count(), 0)

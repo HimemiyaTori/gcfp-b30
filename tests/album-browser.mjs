@@ -144,7 +144,7 @@ try {
         const { database } = await import('/src/db/database.ts')
         const { localDay } = await import('/src/core/rating/calendar.ts')
         const recordedAt = Date.now() - 2 * 86400000
-        const row = { day: localDay(recordedAt), recordedAt, basic: .10, advanced: 0 }
+        const row = { owner: 'album-site-user', epoch: 0, day: localDay(recordedAt), recordedAt, basic: .10, advanced: 0 }
         const id = await database.ratingSnapshots.add(row)
         return { ...row, id }
     })

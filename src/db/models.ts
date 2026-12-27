@@ -27,6 +27,8 @@ export interface ScoreHistory extends Omit<ScoreRecord, 'historyId'> {
     correctedAt?: number
 }
 export interface RatingSnapshot {
+    owner?: string
+    epoch?: number
     id?: number
     day: string
     recordedAt: number

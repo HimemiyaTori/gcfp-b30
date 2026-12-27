@@ -14,7 +14,6 @@ export interface SyncState {
     key: 'current'
     userId: string
     datasetEpoch: number
-    lastSuccess?: number
 }
 
 export function toRow(entry: ScoreHistory): HistoryRow {
