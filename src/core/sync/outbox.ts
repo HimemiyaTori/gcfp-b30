@@ -45,6 +45,9 @@ export function checkContext() {
     if (!currentContext()) throw new Error('account_changed')
 }
 
+// Dexie 按回调引用去重，批量导入在事务提交后只通知一次
+const notifyWritten = () => window.dispatchEvent(new Event('scores-written'))
+
 export async function enqueue(
     db: ScoreDatabase,
     entry: ScoreHistory,
@@ -81,5 +84,5 @@ export async function enqueue(
         existing: existing || undefined,
     }
     await db.outbox.add({ userId, operation })
-    if (!existing) Dexie.currentTransaction!.on('complete', () => window.dispatchEvent(new Event('scores-written')))
+    if (!existing) Dexie.currentTransaction!.on('complete', notifyWritten)
 }

@@ -5,16 +5,18 @@ import { accountRequest } from './api'
 import { errorMessage } from '../../i18n'
 
 interface AccountResponse { user: AccountProfile }
-interface AccountCompletion { userId: string; kind: 'register'; step: 'nintendo' | 'success' }
+interface AccountCompletion { userId: string; step: 'nintendo' | 'success' }
 const COMPLETION_KEY = 'groove-account-completion'
 function storedCompletion(): AccountCompletion | undefined {
     try {
         const value = JSON.parse(sessionStorage.getItem(COMPLETION_KEY) || 'null') as AccountCompletion | null
-        if (value?.userId === storedAccount()?.id && value?.kind === 'register' && ['nintendo', 'success'].includes(value?.step ?? '')) return value ?? undefined
+        if (value && value.userId === accountContext.userId && ['nintendo', 'success'].includes(value.step)) return value
     } catch {}
 }
 export const siteAccount = reactive({ user: storedAccount(), authenticated: false, loading: false, error: '', expired: false, completion: storedCompletion() })
-let initialized: Promise<void> | undefined
+
+// 查询当前会话时以 Cookie 为准，业务读写仍校验页面所属账号
+const currentAccount = () => accountRequest<AccountResponse>('account', 'GET', undefined, false)
 
 async function applyAccount(user?: AccountProfile) {
     // 其他标签页已完成登录切换时，不能用旧请求的响应恢复原账号
@@ -48,20 +50,10 @@ async function loadAccount() {
     siteAccount.loading = true
     siteAccount.error = ''
     try {
-        const response = await accountRequest<AccountResponse>('account')
+        const response = await currentAccount()
         await applyAccount(response.user)
     } catch (error) {
-        if (error instanceof AccountError && error.code === 'account_changed') {
-            siteAccount.authenticated = false
-            // 会话在其他标签页切换后，通过不携带旧账号提示的只读请求恢复身份
-            try {
-                const response = await accountRequest<AccountResponse>('account', 'GET', undefined, false)
-                await applyAccount(response.user)
-            } catch (cause) {
-                siteAccount.error = errorMessage(cause)
-                siteAccount.expired = cause instanceof AccountError && cause.code === 'login_required'
-            }
-        } else if (error instanceof AccountError && error.code === 'login_required') {
+        if (error instanceof AccountError && error.code === 'login_required') {
             siteAccount.authenticated = false
             siteAccount.expired = !!siteAccount.user
         } else {
@@ -71,23 +63,20 @@ async function loadAccount() {
 }
 
 export function initializeAccount() {
-    initialized ??= (async () => {
-        window.addEventListener('storage', event => {
-            if ((event.key === ACCOUNT_KEY || event.key === null) && !currentContext()) location.reload()
-        })
-        window.addEventListener('online', () => { if (siteAccount.user) void refreshAccount() })
-        if (siteAccount.user) await refreshAccount()
-    })()
-    return initialized
+    window.addEventListener('storage', event => {
+        if ((event.key === ACCOUNT_KEY || event.key === null) && !currentContext()) location.reload()
+    })
+    window.addEventListener('online', () => { if (siteAccount.user) void refreshAccount() })
+    if (siteAccount.user) return refreshAccount()
 }
 
 export async function sendCode(email: string, type: 'sign-in' | 'registration' = 'sign-in') {
     await accountRequest('auth/email-otp/send-verification-otp', 'POST', { email, type })
 }
 async function completeAuthentication(kind: 'login' | 'register') {
-    const response = await accountRequest<AccountResponse>('account', 'GET', undefined, false)
+    const response = await currentAccount()
     if (kind === 'register') {
-        const completion: AccountCompletion = { userId: response.user.id, kind, step: 'nintendo' }
+        const completion: AccountCompletion = { userId: response.user.id, step: 'nintendo' }
         try { sessionStorage.setItem(COMPLETION_KEY, JSON.stringify(completion)) } catch { throw new AccountError('storage_unavailable') }
         siteAccount.completion = completion
     } else dismissCompletion()
