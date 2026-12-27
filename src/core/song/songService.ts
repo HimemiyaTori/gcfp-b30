@@ -1,7 +1,7 @@
 import { songCategories } from '../../data/categories'
-import rawSongs from '../../data/songs.json'
-import { t } from '../../i18n'
+import { librarySongs } from '../../../shared/songLibrary'
 import type { Chart, Song } from './models'
+import { t } from '../../i18n'
 export function validateLibrary(songs: Song[]) {
     const ids = new Set<string>(),
         chartIds = new Set<string>()
@@ -53,7 +53,9 @@ export function createSongService(songs: Song[]) {
         },
     }
 }
-export const songService = createSongService(rawSongs as Song[])
+export const songService = createSongService(
+    librarySongs,
+)
 const storyRoutes = {
     kakeru: { ja: '閃道カケル', en: 'Sendou Kakeru' },
     aria: { ja: '氷芽川アリア', en: 'Himekawa Aria' },

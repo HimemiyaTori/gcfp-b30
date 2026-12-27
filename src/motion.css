@@ -1,5 +1,61 @@
 /* 统一动效规范：显式启用，不为每个卡片后代元素添加动画 */
 :root { --motion-ease-out: cubic-bezier(.2, .8, .2, 1); }
+:where(.language-slider) {
+    --columns: 2;
+    --rows: 1;
+    --inset: 4px;
+}
+/* 第三、四项在双行布局中移到下一行，单行布局中继续向右 */
+@supports selector(:has(*)) {
+    .language-slider {
+        position: relative;
+        isolation: isolate;
+        --column: 0;
+        --row: 0;
+    }
+    .language-slider:has(> :nth-child(2).selected) { --column: 1; }
+    .language-slider:has(> :nth-child(n + 3).selected) {
+        --row: calc(var(--rows) - 1);
+        --column: calc(var(--columns) - 2);
+    }
+    .language-slider:has(> :nth-child(4).selected) {
+        --column: calc(var(--columns) - 1);
+    }
+    .language-slider::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        top: var(--inset);
+        left: var(--inset);
+        width: calc((100% - 2 * var(--inset) + 3px) / var(--columns) - 3px);
+        height: calc((100% - 2 * var(--inset) + 3px) / var(--rows) - 3px);
+        transform: translate(calc(var(--column) * (100% + 3px)), calc(var(--row) * (100% + 3px)));
+        background: var(--panel);
+        border-radius: 5px;
+        box-shadow: 0 1px 4px #0000000c;
+        transition: transform 280ms var(--motion-ease-out), background-color 220ms ease;
+    }
+    .language-slider button.selected {
+        background: transparent;
+        box-shadow: none;
+    }
+}
+:root, .topbar, .panel, .setting-row, .settings-panel .segmented {
+    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+.language-swap-enter-active, .theme-swap-enter-active {
+    transition: opacity 190ms ease, transform 260ms var(--motion-ease-out);
+}
+.language-swap-leave-active, .theme-swap-leave-active {
+    position: absolute;
+    pointer-events: none;
+    transition: opacity 130ms ease, transform 150ms ease-in;
+}
+.language-swap-enter-from { opacity: 0; transform: translateY(7px); }
+.language-swap-leave-to { opacity: 0; transform: translateY(-7px); }
+.theme-swap-enter-from { opacity: 0; transform: rotate(-65deg) scale(.65); }
+.theme-swap-leave-to { opacity: 0; transform: rotate(65deg) scale(.65); }
 .card-motion-enter-active,
 .notice-motion-enter-active {
     transition: opacity var(--motion-enter, 280ms) ease,
@@ -31,4 +87,48 @@
     .animated-progress-fill { transition: none; }
     .card-motion-enter-from, .card-motion-leave-to,
     .notice-motion-enter-from, .notice-motion-leave-to { transform: none; }
+}
+
+/* 行背景和详情共用外框，封面与两行文字各自保持比例 */
+.song-transition { view-transition-name: song-panel; }
+:is(tr, li).song-transition .song-cover,
+.song-transition > .song-identity .song-cover { view-transition-name: song-cover; }
+:is(tr, li).song-transition :is(.song-copy, .score-card-copy) strong,
+.song-transition > .song-identity h3 { view-transition-name: song-title; }
+:is(tr, li).song-transition :is(.song-copy, .score-card-copy) small,
+.song-transition > .song-identity p { view-transition-name: song-artist; }
+::view-transition-group(song-panel),
+::view-transition-group(song-cover),
+::view-transition-group(song-title),
+::view-transition-group(song-artist) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(.22, .75, .15, 1);
+}
+::view-transition-group(song-panel) {
+    background: var(--panel);
+    border-radius: 13px;
+    overflow: hidden;
+    z-index: 1;
+}
+::view-transition-group(song-cover),
+::view-transition-group(song-title),
+::view-transition-group(song-artist) { z-index: 2; }
+::view-transition-old(song-panel),
+::view-transition-new(song-panel) {
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+}
+/* 先收起原有成绩，再显示详情，避免两层信息叠在一起 */
+::view-transition-old(song-panel) { animation: song-fade-out 90ms ease-out both; }
+::view-transition-new(song-panel) { animation: song-fade-in 200ms 100ms ease-out both; }
+@keyframes song-fade-out { to { opacity: 0; } }
+@keyframes song-fade-in { from { opacity: 0; } }
+::view-transition-old(song-title),
+::view-transition-new(song-title),
+::view-transition-old(song-artist),
+::view-transition-new(song-artist) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left center;
 }

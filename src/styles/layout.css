@@ -16,6 +16,7 @@
     z-index: 10;
     transition:
         width var(--sidebar-duration) var(--sidebar-ease),
+        background-color 220ms ease,
         padding var(--sidebar-duration) var(--sidebar-ease);
 }
 .brand {
@@ -55,22 +56,72 @@
     color: var(--muted);
     margin: 50px 14px 17px;
 }
+.sidebar nav {
+    --item-height: 48px;
+    --item-gap: 8px;
+    isolation: isolate;
+    position: relative;
+    gap: var(--item-gap);
+}
+.sidebar nav::before {
+    z-index: -1;
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: var(--item-height);
+    border-radius: 8px;
+    background: var(--soft-gradient);
+    transform: translateY(calc(var(--active-index) * (100% + var(--item-gap))));
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sidebar nav::before {
+        transition: transform 300ms var(--sidebar-ease);
+    }
+}
 .nav-item {
-    height: 48px;
+    height: var(--item-height);
     padding: 0 14px;
     border-radius: 8px;
     font-size: 14px;
     color: var(--muted);
     position: relative;
-    transition: background 0.2s;
+    transition: color 180ms ease;
 }
-.nav-item:hover {
+/* 悬停底色跟随指针，滑动的选中背景始终覆盖在它上面 */
+.nav-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
     background: var(--field);
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+.nav-item:hover::before {
+    opacity: 1;
 }
 .nav-item.active {
-    background: var(--soft-gradient);
     color: var(--accent);
+}
+.nav-item .nav-label {
+    display: grid;
+}
+.nav-label > span,
+.nav-label::after {
+    grid-area: 1 / 1;
+    transition: opacity 180ms ease;
+}
+.nav-label::after {
+    content: attr(data-label);
     font-weight: 650;
+}
+.nav-item.active .nav-label > span,
+.nav-item:not(.active) .nav-label::after,
+.nav-item:not(.active) .active-dot {
+    opacity: 0;
 }
 .active-dot {
     width: 5px;
@@ -108,6 +159,8 @@
     mask: url('/icons/多语言.svg') center / contain no-repeat;
 }
 .ui-language-options {
+    --inset: 3px;
+    --rows: 2;
     display: grid;
     min-width: 0;
     flex: 1;
@@ -305,11 +358,11 @@ main {
         flex-shrink: 0;
         transition:
             padding var(--sidebar-duration) var(--sidebar-ease),
-            background 200ms ease;
+            color 180ms ease;
     }
     .sidebar .active-dot {
         flex-shrink: 0;
-        transition: opacity 100ms ease;
+        transition: opacity 180ms ease;
     }
     .sidebar-controls {
         position: relative;
@@ -327,7 +380,7 @@ main {
         position: relative;
         display: block;
         height: 75px;
-        transition: height var(--sidebar-duration) var(--sidebar-ease);
+        transition: height var(--sidebar-duration) var(--sidebar-ease), background-color 220ms ease;
     }
     .sidebar .ui-language-options button {
         position: absolute;
@@ -337,6 +390,7 @@ main {
         transition:
             left var(--sidebar-duration) var(--sidebar-ease),
             top var(--sidebar-duration) var(--sidebar-ease),
+            color 180ms ease,
             width var(--sidebar-duration) var(--sidebar-ease);
     }
     .sidebar .ui-language-options button:nth-child(even) {
@@ -417,6 +471,8 @@ main {
         --sidebar-width: 350px;
     }
     .app-shell:not(.sidebar-collapsed) .sidebar .ui-language-options {
+        --columns: 4;
+        --rows: 1;
         height: 40px;
     }
     .app-shell:not(.sidebar-collapsed) .sidebar .ui-language-options button {
@@ -472,7 +528,7 @@ main {
         padding: 4px 10px 6px;
         border-right: 0;
         border-top: 1px solid var(--line);
-        transition: none;
+        transition: background-color 220ms ease;
     }
     .brand {
         display: none;
@@ -483,21 +539,23 @@ main {
     .sidebar nav {
         margin: 0;
         flex-direction: row;
-        justify-content: space-around;
-        gap: 2px;
+        --item-height: 52px;
+        --item-gap: 2px;
         flex: 1;
     }
+    .sidebar nav::before {
+        width: calc((100% + var(--item-gap)) / var(--item-count) - var(--item-gap));
+        transform: translateX(calc(var(--active-index) * (100% + var(--item-gap))));
+        border-radius: 7px;
+    }
     .nav-item {
-        height: 52px;
+        min-width: 0;
         flex: 1;
         flex-direction: column;
         justify-content: center;
         gap: 4px !important;
         font-size: 11px;
         border-radius: 7px;
-    }
-    .nav-item > span {
-        display: block;
     }
     .nav-item .active-dot {
         display: none;

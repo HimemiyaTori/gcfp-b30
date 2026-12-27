@@ -3,7 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ImportProgress from '../dialogs/ImportProgress.vue'
 import RecognitionProgress from './RecognitionProgress.vue'
-import { motionTiming } from '../common/motion'
+import { afterDialogExit, motionTiming } from '../common/motion'
 import { releasePreviews } from '../../core/ocr/preview'
 import { loadRecognition } from '../../db/recognitionRepository'
 import { useRecognitionStore, type RecognitionRun } from '../../stores/recognition'
@@ -48,10 +48,9 @@ function release() {
 function close() {
     loading++
     clearTimeout(timer)
-    success.value = false
     opened.value = false
-    release()
     dialog.value?.close()
+    void afterDialogExit(dialog.value, release)
 }
 function stop() {
     emit('cancel')
@@ -59,6 +58,7 @@ function stop() {
 }
 async function open() {
     if (opened.value) return
+    if (stored.value) release()
     const current = ++loading
     clearTimeout(timer)
     clearTimeout(summaryTimer)

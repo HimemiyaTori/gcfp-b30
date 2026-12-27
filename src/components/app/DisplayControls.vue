@@ -14,7 +14,9 @@ const languageName = (language: 'ja' | 'en') => language === 'ja' ? '日本語' 
         :title="t('display.songLanguage', { current: languageName(songLanguage) })"
         @click="songLanguage = songLanguage === 'ja' ? 'en' : 'ja'"
     >
-        {{ songLanguage === 'ja' ? '日' : 'EN' }}
+        <Transition name="language-swap">
+            <span :key="songLanguage">{{ songLanguage === 'ja' ? '日' : 'EN' }}</span>
+        </Transition>
     </button>
     <button
         class="sidebar-theme-control"
@@ -23,7 +25,9 @@ const languageName = (language: 'ja' | 'en') => language === 'ja' ? '日本語' 
         :title="isDark ? t('display.toLight') : t('display.toDark')"
         @click="theme = isDark ? 'light' : 'dark'"
     >
-        <Sun v-if="isDark" :size="19" />
-        <Moon v-else :size="19" />
+        <Transition name="theme-swap">
+            <Sun v-if="isDark" :size="19" />
+            <Moon v-else :size="19" />
+        </Transition>
     </button>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from './components/app/AppHeader.vue'
 import AppNavigation from './components/app/AppNavigation.vue'
@@ -19,6 +19,7 @@ import {
     type RatingMode,
 } from './core/rating/calculator'
 import { createScoreFilters } from './core/score/filter'
+import { MOBILE_MEDIA_QUERY } from './breakpoints'
 import { navigation, type Page } from './navigation'
 import B30Page from './pages/B30Page.vue'
 import HomePage from './pages/HomePage.vue'
@@ -46,7 +47,8 @@ if (import.meta.env.VITE_SERVER === '1') void import('./core/account/controller'
     album.initializeAlbum()
 })
 const { t } = useI18n()
-const page = ref<Page>('home')
+const page = ref(pageFromHash())
+const content = ref<HTMLElement>()
 const pageInfo = computed(() => navigation.find((item) => item.id === page.value)!)
 const sidebarCollapsed = ref(false)
 const {
@@ -103,22 +105,65 @@ function uploadFiles(files: File[]) {
         void excel.value?.importFile(workbooks[0]!)
     } else ocr.value?.start(files)
 }
-function readHash() {
+function pageFromHash(): Page {
     const id = location.hash.slice(1)
-    page.value = navigation.some((item) => item.id === id)
-        ? (id as Page)
-        : 'home'
+    return navigation.some((item) => item.id === id) ? (id as Page) : 'home'
 }
-onMounted(() => {
-    readHash()
-    window.addEventListener('hashchange', readHash)
-})
-onUnmounted(() => window.removeEventListener('hashchange', readHash))
-watch(page, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+// 在原生弹窗接管焦点前记录本次触发位置，键盘操作使用焦点控件中心
+let lastClick: { x: number; y: number; time: number } | undefined
+function rememberClick(event: MouseEvent) {
+    if (!event.isTrusted) return
+    lastClick = event.detail ? { x: event.clientX, y: event.clientY, time: event.timeStamp } : undefined
+}
+function setDialogOrigin(event: Event) {
+    const dialog = event.target
+    if (!(dialog instanceof HTMLDialogElement) || dialog.open || dialog.classList.contains('song-dialog')) return
+    const click = lastClick
+    lastClick = undefined
+    const focus = document.activeElement
+    const bounds = focus && focus !== document.body ? focus.getBoundingClientRect() : null
+    const pointer = click && event.timeStamp - click.time < 500 ? click : undefined
+    const x = pointer?.x ?? (bounds?.width ? bounds.x + bounds.width / 2 : innerWidth / 2)
+    const y = pointer?.y ?? (bounds?.height ? bounds.y + bounds.height / 2 : innerHeight / 2)
+    dialog.style.transformOrigin = `${100 * x / innerWidth}% ${100 * y / innerHeight}%`
+}
+async function navigateFromHash() {
+    const target = pageFromHash()
+    if (target === page.value) return
+    page.value = target
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    await nextTick()
+    if (!content.value?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // 只让标题和顶层区块依次入场，避免长列表逐行播放
+    const mobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches
+    const blocks = Array.from(content.value.children)
+    blocks.forEach((block, index) => {
+        const offset = index === 0 ? 6 : mobile ? 10 : 16
+        block.animate(
+            [
+                { opacity: index === 0 ? 0.35 : 0, transform: `translateY(${offset}px)` },
+                { opacity: 1, transform: 'translateY(0)' },
+            ],
+            {
+                duration: mobile ? 230 : 280,
+                delay: Math.min(index, 3) * (mobile ? 22 : 32),
+                easing: 'cubic-bezier(.2, .8, .2, 1)',
+                fill: 'backwards',
+            },
+        )
+    })
+}
+onMounted(() => window.addEventListener('hashchange', navigateFromHash))
+onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
 </script>
 
 <template>
-    <div :class="['app-shell', { 'sidebar-collapsed': sidebarCollapsed }]">
+    <div
+        :class="['app-shell', { 'sidebar-collapsed': sidebarCollapsed }]"
+        @click.capture="rememberClick"
+        @beforetoggle.capture="setDialogOrigin"
+    >
         <AppNavigation
             v-model:collapsed="sidebarCollapsed"
             :page="page"
@@ -126,7 +171,7 @@ watch(page, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
         />
         <div class="workspace">
             <AppHeader :account="account?.user" />
-            <main>
+            <main ref="content">
                 <div class="page-heading between">
                     <div>
                         <div class="eyebrow">

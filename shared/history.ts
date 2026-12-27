@@ -1,4 +1,4 @@
-import songs from '../src/data/songs.json'
+import { librarySongs as songs } from './songLibrary'
 import metadata from '../src/data/metadata.json'
 
 export const libraryVersion = metadata.songLibraryVersion

@@ -39,11 +39,12 @@ const { t } = useI18n()
                     ] as const"
                     :key="option.id"
                     :class="{ selected: theme === option.id }"
+                    :aria-pressed="theme === option.id"
                     @click="theme = option.id"
                 >
                     <component :is="option.icon" :size="21" />
                     <span>{{ t(`settings.themes.${option.id}`) }} </span>
-                    <Check v-if="theme === option.id" :size="13" />
+                    <Check class="theme-check" :size="13" />
                 </button>
             </div>
         </div>
@@ -53,7 +54,7 @@ const { t } = useI18n()
                 <p>{{ t('settings.uiLanguageDescription') }}</p>
             </div>
             <div
-                class="segmented ui-settings-options"
+                class="segmented ui-settings-options language-slider"
                 role="group"
                 :aria-label="t('settings.uiLanguage')"
             >
@@ -93,9 +94,10 @@ const { t } = useI18n()
                 <h3>{{ t('settings.songLanguage') }}</h3>
                 <p>{{ t('settings.songLanguageDescription') }}</p>
             </div>
-            <div class="segmented">
+            <div class="segmented language-slider">
                 <button
                     :class="{ selected: songLanguage === 'ja' }"
+                    :aria-pressed="songLanguage === 'ja'"
                     @click="songLanguage = 'ja'"
                 >
                     日本語
@@ -104,6 +106,7 @@ const { t } = useI18n()
                     class="english-language-option"
                     aria-label="English"
                     :class="{ selected: songLanguage === 'en' }"
+                    :aria-pressed="songLanguage === 'en'"
                     @click="songLanguage = 'en'"
                 >
                     <span class="language-label-full">English</span>

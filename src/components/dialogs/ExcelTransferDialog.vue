@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { afterDialogExit } from '../common/motion'
 import { scoreRepository } from '../../db/scoreRepository'
 import { songLanguage, uiLanguage } from '../../composables/useSettings'
 import { MAX_EXCEL_BYTES, type ExcelPreview } from '../../core/excel/models'
@@ -67,7 +68,6 @@ async function confirm() {
     try {
         const result = await scoreRepository.importScores(preview.value.rows)
         dialog.value?.close()
-        preview.value = undefined
         emit('notify', t('excel.imported', result), t('excel.importedTitle'))
     } catch (cause) {
         error.value = t('excel.importFailed', { reason: message(cause) })
@@ -111,10 +111,10 @@ async function download(template: boolean) {
     }
 }
 function close() {
-    // 上轮关闭事件可能晚于下一份文件的预览，不能清掉新预览
-    if (dialog.value?.open) return
-    preview.value = undefined
-    summary.value = undefined
+    void afterDialogExit(dialog.value, () => {
+        preview.value = undefined
+        summary.value = undefined
+    })
 }
 defineExpose({ start, importFile, download, pending })
 </script>

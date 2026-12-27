@@ -3,7 +3,7 @@ import { ArrowLeftRight, ListMusic } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ScoreFilters from '../components/ScoreFilters.vue'
-import ScoreTable from '../components/ScoreTable.vue'
+import ScoreTable, { type SongSelection } from '../components/ScoreTable.vue'
 import { songLanguage } from '../composables/useSettings'
 import { useScoreTable } from '../composables/useScoreTable'
 import { isPlayedChart, listLibraryCharts, type UnplayedChartRow } from '../core/score/catalog'
@@ -14,7 +14,7 @@ const filters = defineModel<ScoreFiltersState>('filters', { required: true })
 const showAll = ref(false)
 const hasFilters = computed(() => hasScoreFilters(filters.value))
 const props = defineProps<{ scores: ScoreRow[] }>()
-const emit = defineEmits<{ edit: [score: ScoreRow]; add: [chart: UnplayedChartRow]; song: [score: { songId: string; mode: string }] }>()
+const emit = defineEmits<{ edit: [score: ScoreRow]; add: [chart: UnplayedChartRow]; song: [selection: SongSelection] }>()
 const library = computed(() => listLibraryCharts(props.scores, songLanguage.value))
 const source = computed(() => showAll.value ? library.value : props.scores)
 const filtered = computed(() => filterScores(source.value, filters.value))

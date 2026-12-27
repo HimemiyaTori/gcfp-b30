@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown, History, X } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useScoreHistory } from '../../composables/useScoreHistory'
 import { songLanguage } from '../../composables/useSettings'
@@ -14,7 +14,7 @@ import {
 } from '../../core/song/songService'
 import { songCategories } from '../../data/categories'
 import type { ScoreRow } from '../../db/models'
-import ScoreTable from '../ScoreTable.vue'
+import ScoreTable, { type SongSelection } from '../ScoreTable.vue'
 import SongCover from '../SongCover.vue'
 import ScoreDeleteDialog from './ScoreDeleteDialog.vue'
 const basicChartFields: { key: keyof Chart; special?: keyof Chart }[] = [
@@ -93,14 +93,54 @@ function closeOnOutside(event: MouseEvent) {
         clientY < bounds.top ||
         clientY > bounds.bottom
     )
-        element.close()
+        close()
 }
-function open(row: { songId: string; mode: string }) {
-    songId.value = row.songId
-    mode.value = row.mode
-    notesOpen.value = false
-    active.value = true
-    if (!dialog.value?.open) dialog.value?.showModal()
+
+let source: HTMLElement | undefined
+function transition(opening: boolean, update: () => void) {
+    const row = source
+    const element = dialog.value
+    if (
+        !element ||
+        !row?.getClientRects().length ||
+        !document.startViewTransition ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        update()
+        return
+    }
+
+    // 只标记触发的那一行，避免同一谱面的多条历史记录重名
+    const from = opening ? row : element
+    const to = opening ? element : row
+    from.classList.add('song-transition')
+    const motion = document.startViewTransition(async () => {
+        from.classList.remove('song-transition')
+        update()
+        await nextTick()
+        to.classList.add('song-transition')
+    })
+    // 快照就绪后释放标记，避免快速反向操作时误删下一次过渡的标记
+    const cleanup = () => to.classList.remove('song-transition')
+    void motion.ready.then(cleanup, cleanup)
+}
+function close() {
+    transition(false, () => {
+        dialog.value?.close()
+        active.value = false
+        source = undefined
+    })
+}
+function open(row: SongSelection) {
+    if (dialog.value?.open) return
+    source = row.source
+    transition(true, () => {
+        songId.value = row.songId
+        mode.value = row.mode
+        notesOpen.value = false
+        active.value = true
+        dialog.value?.showModal()
+    })
 }
 defineExpose({ open })
 </script>
@@ -110,7 +150,7 @@ defineExpose({ open })
         class="editor-dialog song-dialog"
         aria-labelledby="song-details-title"
         @click="closeOnOutside"
-        @close="active = false"
+        @cancel.prevent="close"
     >
         <template v-if="song && active">
             <div class="between">
@@ -118,7 +158,7 @@ defineExpose({ open })
                 <button
                     class="icon-button"
                     :aria-label="t('song.close')"
-                    @click="dialog?.close()"
+                    @click="close"
                 >
                     <X :size="20" />
                 </button>

@@ -50,7 +50,6 @@ function closed() {
     const bound = step.value === 'success'
     emit('closed', bound)
     if (!bound) return
-    step.value = 'notice'
     emit('bound')
 }
 async function prepare() {
