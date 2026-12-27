@@ -39,7 +39,12 @@ async function applyAccount(user?: AccountProfile) {
     siteAccount.expired = false
 }
 
-export async function refreshAccount() {
+let refreshing: Promise<void> | undefined
+export function refreshAccount() {
+    return refreshing ??= loadAccount().finally(() => { refreshing = undefined })
+}
+
+async function loadAccount() {
     siteAccount.loading = true
     siteAccount.error = ''
     try {
