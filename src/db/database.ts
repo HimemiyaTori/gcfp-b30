@@ -1,7 +1,7 @@
 import type { Pending, SyncState } from '../core/sync/outbox'
 import Dexie, { type Table } from 'dexie'
 import type { ScoreRecord, ScoreHistory, RatingSnapshot, RatingCalculationMetadata, RecognitionRun, RecognitionSource } from './models'
-import type { AlbumItem, AlbumState, ChartProtection } from './albumModels'
+import type { AlbumItem, AlbumState } from './albumModels'
 import { localDay } from '../core/rating/calendar'
 import { databaseName } from './accountContext'
 export class ScoreDatabase extends Dexie {
@@ -13,7 +13,6 @@ export class ScoreDatabase extends Dexie {
     metadata!: Table<RatingCalculationMetadata, string>
     albumItems!: Table<AlbumItem, [string, string]>
     albumState!: Table<AlbumState, string>
-    chartProtections!: Table<ChartProtection, string>
     recognitionRuns!: Table<RecognitionRun, RecognitionSource>
     constructor(name = 'groove-archive-fp-history') {
         super(name)

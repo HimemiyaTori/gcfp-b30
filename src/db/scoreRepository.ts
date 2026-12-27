@@ -219,7 +219,7 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         async clear(epoch?: number) {
             await db.transaction('rw', [...tables, db.recognitionRuns], async () => {
                 const state = await db.albumState.get('album') ?? initialAlbumState()
-                await db.albumState.put({ ...state, datasetEpoch: state.datasetEpoch + 1, autoImport: false })
+                await db.albumState.put({ ...state, datasetEpoch: state.datasetEpoch + 1 })
                 checkContext()
                 if (accountContext.userId) {
                     if (epoch === undefined) throw new Error('epoch_required')

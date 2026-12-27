@@ -2,7 +2,6 @@ import { accountContext } from '../../db/accountContext'
 import { database as db, databaseReady } from '../../db/database'
 import { scoreRepository } from '../../db/scoreRepository'
 import { AccountError } from '../errors'
-import type { Snapshot } from '../../../shared/history'
 import { allowed, pull, reset, submit } from './api'
 import { exclusive, sync, startSync as startScheduler } from './scheduler'
 import { checkContext, withScoreLock, toRow } from './outbox'
@@ -10,7 +9,7 @@ import { align, choiceData, nextBatch, accept, type Choice } from './reconcile'
 
 export { sync, synchronize, beforeRecognition } from './scheduler'
 
-let prompted: { snapshot: Snapshot; local: string } | undefined
+let prompted: { datasetEpoch: number; resetGuard: string; local: string } | undefined
 
 export function startSync() {
     startScheduler(run)
@@ -26,10 +25,10 @@ async function run(signal: AbortSignal, choice?: Choice) {
             if (
                 !choice ||
                 local !== prompted?.local ||
-                snapshot.datasetEpoch !== prompted.snapshot.datasetEpoch ||
-                snapshot.resetGuard !== prompted.snapshot.resetGuard
+                snapshot.datasetEpoch !== prompted.datasetEpoch ||
+                snapshot.resetGuard !== prompted.resetGuard
             ) {
-                prompted = { snapshot, local }
+                prompted = { datasetEpoch: snapshot.datasetEpoch, resetGuard: snapshot.resetGuard, local }
                 sync.choosing = true
                 return false
             }

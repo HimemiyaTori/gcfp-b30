@@ -14,7 +14,6 @@ export interface AlbumState {
     lastImportedAt?: number
     // 最近一次更新时云端可见的 GCFP 截图数
     mediaCount?: number
-    autoImport: boolean
 }
 export interface AlbumItem {
     userId?: string
@@ -34,5 +33,4 @@ export interface AlbumItem {
     recognitionVersion: string
     historyId?: number
 }
-export interface ChartProtection { chartId: string; updatedAt: number; reason: 'edit' | 'delete' }
-export const initialAlbumState = (): AlbumState => ({ key: 'album', datasetEpoch: 0, bindingGeneration: 0, nextAllowedAt: 0, autoImport: false })
+export const initialAlbumState = (): AlbumState => ({ key: 'album', datasetEpoch: 0, bindingGeneration: 0, nextAllowedAt: 0 })

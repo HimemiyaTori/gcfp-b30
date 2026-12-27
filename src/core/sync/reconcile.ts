@@ -144,6 +144,14 @@ export async function nextBatch() {
     })
 }
 
+const queuedFor = (key: string) => db.outbox.where('operation.row.historyKey').equals(key)
+const historyFor = (key: string) => db.scoreHistory.where('historyKey').equals(key)
+
+async function keepLocal(key: string, syncIssue: string) {
+    await queuedFor(key).delete()
+    await historyFor(key).modify({ syncIssue })
+}
+
 export async function accept(items: Pending[], results: Outcome[]) {
     // 常规成功回执不改变成绩，批量导入时避免每五条都重建全库
     if (results.every((result) => result.status === 'applied')) {
@@ -170,32 +178,24 @@ export async function accept(items: Pending[], results: Outcome[]) {
                     continue
                 }
                 failure ||= outcome.error
-                await db.outbox.where('operation.row.historyKey').equals(key).delete()
-                // 云端拒绝并不代表本机录入无效，保留原分数和提交期间的编辑
-                await db.scoreHistory.where('historyKey').equals(key).modify({ syncIssue: outcome.error })
+                await keepLocal(key, outcome.error)
                 continue
             }
             await db.outbox.delete(item.id!)
-            if (outcome.row.historyKey !== key) {
-                const changed = await db.outbox.where('operation.row.historyKey').equals(key).count()
-                if (changed) {
-                    await db.scoreHistory.where('historyKey').equals(key).modify({ syncIssue: 'duplicate_edited' })
-                    failure ||= 'duplicate_edited'
-                } else {
-                    const adopted = outcome.row
-                    if (
-                        !(await db.scoreHistory.where('historyKey').equals(adopted.historyKey).count()) &&
-                        !(await db.outbox.where('operation.row.historyKey').equals(adopted.historyKey).count())
-                    )
-                        await putRemote(adopted, changedCharts)
-                    await db.scoreHistory.where('historyKey').equals(key).delete()
-                }
-                await db.outbox.where('operation.row.historyKey').equals(key).delete()
-                continue
+            const newer = await queuedFor(key).first()
+            const adopted = outcome.row
+            if (adopted.historyKey === key) {
+                if (newer) await historyFor(key).modify({ accepted: true })
+                else await putRemote(adopted, changedCharts)
+            } else if (newer) {
+                // 去重期间的编辑只留本机，不能覆盖另一条历史
+                await keepLocal(key, 'duplicate_edited')
+                failure ||= 'duplicate_edited'
+            } else {
+                if (!(await historyFor(adopted.historyKey).count()) && !(await queuedFor(adopted.historyKey).count()))
+                    await putRemote(adopted, changedCharts)
+                await historyFor(key).delete()
             }
-            const newer = await db.outbox.where('operation.row.historyKey').equals(key).last()
-            if (!newer) await putRemote(outcome.row, changedCharts)
-            else await db.scoreHistory.where('historyKey').equals(key).modify({ accepted: true })
         }
     })
     return failure

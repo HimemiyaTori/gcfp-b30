@@ -4,7 +4,7 @@ import { AccountError } from '../errors'
 import { accountRequest } from './api'
 import { errorMessage } from '../../i18n'
 
-interface AccountResponse { user: AccountProfile; expiresAt?: string }
+interface AccountResponse { user: AccountProfile }
 interface AccountCompletion { userId: string; kind: 'register'; step: 'nintendo' | 'success' }
 const COMPLETION_KEY = 'groove-account-completion'
 function storedCompletion(): AccountCompletion | undefined {

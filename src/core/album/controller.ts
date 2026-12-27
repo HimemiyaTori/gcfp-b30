@@ -56,23 +56,22 @@ async function localBinding(binding: Omit<Binding, 'configured'> & { configured?
     if ('legacyAvailable' in binding) album.legacyAvailable = !!binding.legacyAvailable
     marker(binding.status === 'active')
 }
-export async function refreshBinding() {
+function loadBinding(path: string, body?: object) {
     return credentialLock(async () => {
-        const binding = await request<Binding>('nintendo/binding')
+        const binding = await request<Binding>(path, body ? 'POST' : 'GET', body)
         await localBinding(binding)
         return binding
     })
+}
+export function refreshBinding() {
+    return loadBinding('nintendo/binding')
 }
 export async function beginBinding() {
     return credentialLock(() => request<{ url: string }>('nintendo/auth/start', 'POST', { consent: true }))
 }
 export async function finishBinding(callback: string) {
     aborter?.abort()
-    const binding = await credentialLock(async () => {
-        const binding = await request<Binding>('nintendo/auth/complete', 'POST', { callback })
-        await localBinding(binding)
-        return binding
-    })
+    const binding = await loadBinding('nintendo/auth/complete', { callback })
     album.error = ''
     await refreshAccount()
     return binding
@@ -80,10 +79,7 @@ export async function finishBinding(callback: string) {
 export async function migrateBinding() {
     let migrationId = sessionStorage.getItem('groove-nintendo-migration')
     if (!migrationId) { migrationId = crypto.randomUUID(); sessionStorage.setItem('groove-nintendo-migration', migrationId) }
-    await credentialLock(async () => {
-        const binding = await request<Binding>('nintendo/binding/migrate', 'POST', { consent: true, migrationId })
-        await localBinding(binding)
-    })
+    await loadBinding('nintendo/binding/migrate', { consent: true, migrationId })
     await refreshAccount()
 }
 export async function unbind() {
