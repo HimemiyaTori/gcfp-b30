@@ -136,9 +136,11 @@ async function navigateFromHash() {
     await nextTick()
     if (!content.value?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    // 只让标题和顶层区块依次入场，避免长列表逐行播放
+    // 默认按顶层区块入场，只有显式标记的卡片组才拆开播放
     const mobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches
-    const blocks = Array.from(content.value.children).filter(block => !(block instanceof HTMLDialogElement))
+    const blocks = Array.from(content.value.children)
+        .filter(block => !(block instanceof HTMLDialogElement))
+        .flatMap(block => block.hasAttribute('data-stagger') ? Array.from(block.children) : [block])
     blocks.forEach((block, index) => {
         const offset = index === 0 ? 6 : mobile ? 10 : 16
         block.animate(

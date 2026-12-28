@@ -61,7 +61,7 @@ function drop(event: DragEvent) {
 </script>
 
 <template>
-    <section v-if="scores.length" class="stats-grid">
+    <section v-if="scores.length" class="stats-grid" data-stagger>
         <article class="rating-card">
             <div class="row gap-2">
                 <Activity :size="16" /><span>Groove Rating</span>
@@ -129,14 +129,17 @@ function drop(event: DragEvent) {
         </article>
     </section>
 
-    <template v-if="scores.length || snapshots.length">
-        <div v-if="trendError" class="panel error" role="alert">
-            {{ trendError }}
-            <button class="button secondary" @click="reloadTrend">{{ t('common.retry') }}</button>
-        </div>
-        <p v-else-if="trendLoading" role="status">{{ t('app.loading') }}</p>
-        <RatingTrend v-else :snapshots="snapshots" :mode="b30Mode" v-model:grain="grain" />
-    </template>
+    <!-- 保留入场动画所在的容器，避免异步加载完成时打断动画 -->
+    <div>
+        <template v-if="scores.length || snapshots.length">
+            <div v-if="trendError" class="panel error" role="alert">
+                {{ trendError }}
+                <button class="button secondary" @click="reloadTrend">{{ t('common.retry') }}</button>
+            </div>
+            <p v-else-if="trendLoading" role="status">{{ t('app.loading') }}</p>
+            <RatingTrend v-else :snapshots="snapshots" :mode="b30Mode" v-model:grain="grain" />
+        </template>
+    </div>
     <section class="import-grid">
         <article class="panel import-panel">
             <div class="section-title between">
