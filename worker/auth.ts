@@ -26,8 +26,8 @@ export function createAuth(env: Env, origin: string, onDeliveryFailure: (error: 
         rateLimit: { enabled: true, storage: 'database', window: 60, max: 60,
             customRules: { '/email-otp/send-verification-otp': { window: 60, max: 5 }, '/sign-in/email-otp': { window: 60, max: 15 }, '/sign-in/email': { window: 60, max: 15 } } },
         plugins: [emailOTP({ otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed', resendStrategy: 'rotate', disableSignUp: true,
-            async sendVerificationOTP({ email, otp }) {
-                try { await sendLoginEmail(env, email, otp) } catch (error) {
+            async sendVerificationOTP({ email, otp, type }) {
+                try { await sendLoginEmail(env, email, otp, type === 'forget-password' ? 'password' : 'sign-in') } catch (error) {
                     const failure = error instanceof ApiError ? error : new ApiError('email_send_failed', 503, 60)
                     onDeliveryFailure(failure)
                     throw new APIError(failure.status === 429 ? 'TOO_MANY_REQUESTS' : 'SERVICE_UNAVAILABLE',
@@ -68,13 +68,18 @@ export async function authRoute(request: Request, auth: Auth, env: Env, headers:
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError('invalid_email')
         const sending = path.endsWith('/send-verification-otp')
         if (sending) {
+            const changing = body.type === 'password'
+            if (changing) {
+                const owner = await requireUser(request, auth, headers)
+                if (email !== owner.user.email.toLowerCase()) throw new ApiError('account_changed', 409)
+            }
             if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new ApiError('email_not_configured', 503)
             const limit = await consumeLimit(env, `send-ip:${await digest(request.headers.get('cf-connecting-ip') || 'local')}`, 3600, 10)
             if (!limit.allowed) throw new ApiError('rate_limited', 429, limit.retryAfter ?? 60)
             await emailCooldown(env, email)
             if (body.type === 'registration') { await sendRegistrationCode(env, email); return { success: true } }
             if (!await env.DB.prepare('SELECT id FROM user WHERE email = ?').bind(email).first()) throw new ApiError('user_not_found', 404)
-            input = new Request(request, { body: JSON.stringify({ email, type: 'sign-in' }) })
+            input = new Request(request, { body: JSON.stringify({ email, type: changing ? 'forget-password' : 'sign-in' }) })
         } else if (path.endsWith('/sign-in/email') || path.endsWith('/register/complete')) {
             if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) throw new ApiError('invalid_password')
             if (path.endsWith('/register/complete')) {
@@ -113,7 +118,7 @@ async function passwordRoute(request: Request, auth: Auth, env: Env, headers: He
     const owner = await requireUser(request, auth, headers)
     const body = await jsonBody(request)
     if (typeof body.newPassword !== 'string' || body.newPassword.length < 8 || body.newPassword.length > 128) throw new ApiError('invalid_password')
-    if (!setting && (typeof body.currentPassword !== 'string' || !body.currentPassword || body.currentPassword.length > 128)) throw new ApiError('invalid_current_password')
+    if (!setting && (typeof body.otp !== 'string' || !/^\d{6}$/.test(body.otp))) throw new ApiError('invalid_otp')
     // 首次设置没有旧密码可校验，仅允许在最近十分钟登录的会话中进行
     const createdAt = new Date(owner.session.createdAt).getTime()
     if (setting && (!Number.isFinite(createdAt) || Date.now() - createdAt >= 600000)) throw new ApiError('password_reauth_required', 403)
@@ -121,13 +126,13 @@ async function passwordRoute(request: Request, auth: Auth, env: Env, headers: He
     if (!limit.allowed) throw new ApiError('rate_limited', 429, limit.retryAfter ?? 60)
     const response = setting
         ? await auth.api.setPassword({ headers: request.headers, body: { newPassword: body.newPassword }, asResponse: true })
-        : await auth.api.changePassword({ headers: request.headers, body: { currentPassword: body.currentPassword as string, newPassword: body.newPassword, revokeOtherSessions: true }, asResponse: true })
+        : await auth.api.resetPasswordEmailOTP({ headers: request.headers, body: { email: owner.user.email, otp: body.otp as string, password: body.newPassword }, asResponse: true })
     appendCookies(headers, response.headers)
     if (!response.ok) {
         const value = await response.json().catch(() => ({})) as Record<string, unknown>
         const code = typeof value.code === 'string' ? value.code.toLowerCase() : 'request_failed'
-        throw new ApiError(code === 'invalid_password' ? 'invalid_current_password' : code === 'unauthorized' ? 'login_required' : code, response.status)
+        throw new ApiError(code === 'unauthorized' ? 'login_required' : code, response.status)
     }
-    // 密码散列和会话轮换交给认证框架，响应只返回站内资料
+    if (!setting) await auth.api.revokeOtherSessions({ headers: request.headers })
     return accountView(env, owner.user.id)
 }

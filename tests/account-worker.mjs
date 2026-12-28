@@ -160,9 +160,12 @@ try {
     await check(await passwordOther.api('/api/auth/sign-in/email', 'POST', { email: passwordUser.email, password: 'account-test-password' }), 200)
     await check(await passwordGuest.api('/api/auth/change-password', 'POST', { currentPassword: 'account-test-password', newPassword: 'new-account-password' }), 401)
     await check(await passwordDevice.api('/api/auth/change-password', 'POST', { currentPassword: 'account-test-password', newPassword: 'new-account-password' }, { 'X-App-Account-Id': 'another-user' }), 409)
-    assert.equal((await check(await passwordDevice.api('/api/auth/change-password', 'POST', { currentPassword: 'wrong-password', newPassword: 'new-account-password' }), 400)).error, 'invalid_current_password')
+    await app.db.prepare('DELETE FROM account_limits').run()
+    await check(await passwordDevice.api('/api/auth/email-otp/send-verification-otp', 'POST', { email: passwordUser.email, type: 'password' }), 200)
+    const passwordOtp = app.emails.get(passwordUser.email)
+    assert.equal((await check(await passwordDevice.api('/api/auth/change-password', 'POST', { otp: passwordOtp === '000000' ? '111111' : '000000', newPassword: 'new-account-password' }), 400)).error, 'invalid_otp')
     assert.equal((await check(await passwordDevice.api('/api/auth/change-password', 'POST', { currentPassword: 'account-test-password', newPassword: 'short' }), 400)).error, 'invalid_password')
-    const changedPassword = await check(await passwordDevice.api('/api/auth/change-password', 'POST', { currentPassword: 'account-test-password', newPassword: 'new-account-password', revokeOtherSessions: false }), 200)
+    const changedPassword = await check(await passwordDevice.api('/api/auth/change-password', 'POST', { otp: passwordOtp, newPassword: 'new-account-password', revokeOtherSessions: false }), 200)
     assert.equal(changedPassword.token, undefined)
     assert.equal(changedPassword.user.id, passwordUser.id)
     await check(await passwordDevice.api('/api/account'), 200)
@@ -171,7 +174,7 @@ try {
     await check(await passwordGuest.api('/api/auth/sign-in/email', 'POST', { email: passwordUser.email, password: 'new-account-password' }), 200)
     assert.equal((await check(await passwordDevice.api('/api/auth/set-password', 'POST', { newPassword: 'overwrite-without-current' }), 400)).error, 'password_already_set')
     let passwordLimited
-    for (let attempt = 0; attempt < 6; attempt++) passwordLimited = await passwordDevice.api('/api/auth/change-password', 'POST', { currentPassword: 'wrong-password', newPassword: 'new-account-password' })
+    for (let attempt = 0; attempt < 6; attempt++) passwordLimited = await passwordDevice.api('/api/auth/change-password', 'POST', { otp: passwordOtp, newPassword: 'new-account-password' })
     await check(passwordLimited, 429)
     assert.ok(Number(passwordLimited.headers.get('retry-after')) > 0)
     // 为旧版仅验证码账号准备数据，再由真实验证码登录和设置密码接口完成迁移
@@ -187,5 +190,5 @@ try {
     assert.equal((await check(await passwordless.api('/api/auth/set-password', 'POST', { newPassword: 'first-account-password' }), 200)).user.hasPassword, true)
     assert.equal((await check(await passwordless.api('/api/auth/set-password', 'POST', { newPassword: 'cannot-replace-password' }), 400)).error, 'password_already_set')
     await check(await passwordlessOther.api('/api/auth/sign-in/email', 'POST', { email: passwordlessUser.email, password: 'first-account-password' }), 200)
-    console.log('Account HTTP acceptance passed: password change validates the current password, revokes other sessions and preserves this device; OTP-only accounts can set a first password after recent login; registration, profile, NS binding and isolation remain valid')
+    console.log('Account HTTP acceptance passed: password change validates an email OTP, revokes other sessions and preserves this device; OTP-only accounts can set a first password after recent login; registration, profile, NS binding and isolation remain valid')
 } finally { await app.close() }

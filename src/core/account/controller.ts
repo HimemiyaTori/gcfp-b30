@@ -70,7 +70,7 @@ export function initializeAccount() {
     if (siteAccount.user) return refreshAccount()
 }
 
-export async function sendCode(email: string, type: 'sign-in' | 'registration' = 'sign-in') {
+export async function sendCode(email: string, type: 'sign-in' | 'registration' | 'password' = 'sign-in') {
     await accountRequest('auth/email-otp/send-verification-otp', 'POST', { email, type })
 }
 async function completeAuthentication(kind: 'login' | 'register') {
@@ -128,7 +128,7 @@ export async function saveAvatar(blob?: Blob) {
     const response = await accountRequest<AccountResponse>('account/avatar', blob ? 'PUT' : 'DELETE', blob)
     await applyAccount(response.user)
 }
-export async function savePassword(newPassword: string, currentPassword?: string) {
-    const response = await accountRequest<AccountResponse>(`auth/${currentPassword === undefined ? 'set-password' : 'change-password'}`, 'POST', { newPassword, currentPassword })
+export async function savePassword(newPassword: string, otp?: string) {
+    const response = await accountRequest<AccountResponse>(`auth/${otp === undefined ? 'set-password' : 'change-password'}`, 'POST', { newPassword, otp })
     await applyAccount(response.user)
 }

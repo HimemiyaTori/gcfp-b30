@@ -61,12 +61,15 @@ async function login(page, address = email, choice) {
     await button(dialog, '登录').last().click()
     if (choice) await button(page, choice).click()
     if (choice && choice !== '合并') {
-        const warning = page.getByRole('dialog', { name: choice, exact: true })
-        await warning.getByText(/永久/).waitFor()
-        await button(warning, '取消').click()
-        await warning.waitFor({ state: 'hidden' })
+        const warning = page.getByRole('dialog').getByRole('alert')
+        await warning.filter({ hasText: /永久/ }).waitFor()
+        await page.getByRole('dialog').screenshot({ path: '.preview/sync-' + page.viewportSize().width + '.png', animations: 'disabled' })
+        const other = choice === '保留本地' ? '保留云端' : '保留本地'
+        await button(page, other).click()
+        await warning.filter({ hasText: other }).waitFor()
         await button(page, choice).click()
-        await button(warning, choice).click()
+        await warning.filter({ hasText: choice }).waitFor()
+        await button(page, choice).click()
     }
     await page.getByText(/上次同步/).waitFor()
 }
@@ -187,7 +190,9 @@ try {
     await expectScore(a, 980000)
     const d = await device()
     await save(d, 950000)
+    await d.setViewportSize({ width: 320, height: 800 })
     await login(d, email, '保留云端')
+    await d.setViewportSize({ width: 1280, height: 960 })
     await expectScore(d, 980000)
     const e = await device()
     await save(e, 960000)

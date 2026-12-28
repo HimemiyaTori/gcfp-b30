@@ -106,7 +106,7 @@ async function migrate() {
                     <p>{{ t('account.boundDescription') }}</p>
                 </div>
                 <div class="account-actions">
-                    <button class="button secondary" :disabled="task.busy" @click="bindDialog?.open(true)">{{ t('siteAccount.reauthorize') }}</button>
+                    <button class="button secondary" :class="{ desktopOnly: $slots.footer }" :disabled="task.busy" @click="bindDialog?.open(true)">{{ t('siteAccount.reauthorize') }}</button>
                     <button
                         class="button primary"
                         :disabled="task.busy || cooldown > 0 || album.configured === false"
@@ -176,6 +176,10 @@ async function migrate() {
         <p v-if="bound && album.configured === false" class="warning account-alert">{{ t('account.notConfigured') }}</p>
         <p v-if="bound" class="account-note"><Info :size="14" />{{ t('account.note') }}</p>
     </section>
+    <div v-if="$slots.footer" class="setting-row">
+        <button v-if="bound" class="button secondary mobile-reauthorize" :disabled="task.busy" @click="bindDialog?.open(true)">{{ t('siteAccount.reauthorize') }}</button>
+        <slot name="footer" />
+    </div>
     <NintendoBindDialog ref="bindDialog" @bound="scan(true)" />
     <dialog
         ref="unbindDialog"
@@ -363,7 +367,10 @@ async function migrate() {
     font-size: 11px;
     line-height: 1.8;
 }
+.mobile-reauthorize.button { display: none; }
 @media (--mobile) {
+    .desktopOnly.button { display: none; }
+    .mobile-reauthorize.button { display: inline-flex; }
     .account-intro {
         flex-wrap: wrap;
         gap: 14px;

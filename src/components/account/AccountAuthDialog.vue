@@ -129,7 +129,7 @@ defineExpose({ open })
             <div class="eyebrow">GROOVE ARCHIVE</div>
             <h2 id="account-auth-title">{{ title }}</h2>
             <p class="muted account-auth-description">{{ t('scoreSync.note') }}</p>
-            <p class="muted account-auth-description">{{ t(step === 'details' ? 'siteAccount.setupDescription' : mode === 'register' ? 'siteAccount.registerDescription' : mode === 'code' ? 'siteAccount.codeLoginDescription' : 'siteAccount.loginDescription') }}</p>
+            <p v-if="mode === 'register'" class="muted account-auth-description">{{ t(step === 'details' ? 'siteAccount.setupDescription' : 'siteAccount.registerDescription') }}</p>
             <form class="account-auth-form" @submit.prevent="submit">
                 <template v-if="step === 'details'">
                     <p class="account-verified-email">{{ email }}</p>

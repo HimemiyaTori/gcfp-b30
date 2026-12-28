@@ -92,10 +92,11 @@ async function confirmAction() {
             </div>
             <button class="button secondary" :disabled="sync.busy" @click="synchronize()">{{ t('scoreSync.now') }}</button>
         </div>
-        <NintendoAccount v-if="siteAccount.authenticated" embedded @notify="(message, title) => emit('notify', message, title)" @view="emit('view')" />
-        <div v-if="siteAccount.authenticated" class="setting-row">
-            <button class="button secondary danger-button" :disabled="pending || sync.busy" @click="openAction('delete')">{{ t('scoreSync.delete') }}</button>
-        </div>
+        <NintendoAccount v-if="siteAccount.authenticated" embedded @notify="(message, title) => emit('notify', message, title)" @view="emit('view')">
+            <template #footer>
+                <button class="button secondary danger-button" :disabled="pending || sync.busy" @click="openAction('delete')">{{ t('scoreSync.delete') }}</button>
+            </template>
+        </NintendoAccount>
     </section>
     <AccountAuthDialog ref="loginDialog" />
     <AccountProfileDialog ref="profileDialog" @notify="message => emit('notify', message)" @reauthenticate="loginDialog?.open(siteAccount.user?.hasPassword === false ? 'code' : 'password')" />

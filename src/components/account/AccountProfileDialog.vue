@@ -5,7 +5,7 @@ import { Camera, KeyRound, LoaderCircle } from 'lucide-vue-next'
 import AccountAvatar from '../common/AccountAvatar.vue'
 import PasswordField from '../common/PasswordField.vue'
 import { afterDialogExit } from '../common/motion'
-import { refreshAccount, saveAvatar, saveNickname, savePassword, siteAccount } from '../../core/account/controller'
+import { refreshAccount, saveAvatar, saveNickname, savePassword, sendCode, siteAccount } from '../../core/account/controller'
 import { album } from '../../core/album/controller'
 import { compressAvatar } from '../../core/account/avatar'
 import { AccountError } from '../../core/errors'
@@ -17,14 +17,34 @@ const dialog = ref<HTMLDialogElement>()
 const avatarInput = ref<HTMLInputElement>()
 const nickname = ref(''), error = ref(''), pending = ref('')
 const avatar = ref<Blob>(), previewUrl = ref(''), avatarChanged = ref(false)
-const editingPassword = ref(false), currentPassword = ref(''), newPassword = ref(''), confirmation = ref(''), reauthentication = ref(false)
+const editingPassword = ref(false), otp = ref(''), newPassword = ref(''), confirmation = ref(''), reauthentication = ref(false)
 const hasPassword = computed(() => siteAccount.user?.hasPassword !== false)
 const source = computed(() => avatarChanged.value ? previewUrl.value || album.state.avatarUrl : siteAccount.user?.avatarUrl)
 const initial = computed(() => Array.from(nickname.value.trim() || siteAccount.user?.email || '')[0]?.toUpperCase() || 'FP')
 const changed = computed(() => avatarChanged.value || nickname.value.trim() !== (siteAccount.user?.nickname || '') || editingPassword.value)
 
+const cooldown = ref(0), sent = ref(false)
+let timer: ReturnType<typeof setInterval>
+async function requestCode() {
+    if (pending.value || cooldown.value || !siteAccount.user) return
+    pending.value = 'code'
+    error.value = ''
+    sent.value = false
+    try {
+        await sendCode(siteAccount.user.email, 'password')
+        sent.value = true
+        otp.value = ''
+        cooldown.value = 60
+        timer = setInterval(() => {
+            if (--cooldown.value <= 0) clearInterval(timer)
+        }, 1000)
+    } catch (cause) { error.value = errorMessage(cause) }
+    finally { pending.value = '' }
+}
+onUnmounted(() => clearInterval(timer))
+
 function clearPasswords() {
-    currentPassword.value = ''; newPassword.value = ''; confirmation.value = ''
+    sent.value = false; otp.value = ''; newPassword.value = ''; confirmation.value = ''
     editingPassword.value = false; reauthentication.value = false
 }
 function togglePassword() {
@@ -78,7 +98,7 @@ async function save() {
     pending.value = 'save'; error.value = ''
     try {
         if (editingPassword.value) {
-            await savePassword(newPassword.value, hasPassword.value ? currentPassword.value : undefined)
+            await savePassword(newPassword.value, hasPassword.value ? otp.value : undefined)
             clearPasswords()
         }
         if (avatarChanged.value) {
@@ -119,7 +139,13 @@ defineExpose({ open })
                 <button type="button" class="text-link" :disabled="!!pending || !siteAccount.authenticated" :aria-expanded="editingPassword" aria-controls="profile-password-fields" @click="togglePassword"><KeyRound :size="15" />{{ t(editingPassword ? 'siteAccount.cancelPasswordChange' : hasPassword ? 'siteAccount.changePassword' : 'siteAccount.newPassword') }}</button>
                 <div v-if="editingPassword" id="profile-password-fields" class="profile-password-fields">
                     <p class="profile-password-note">{{ t(hasPassword ? 'siteAccount.passwordChangeNote' : 'siteAccount.passwordSetupNote') }}</p>
-                    <PasswordField v-if="hasPassword" v-model="currentPassword" :label="t('siteAccount.currentPassword')" :min-length="1" :disabled="!!pending || !siteAccount.authenticated" />
+                    <template v-if="hasPassword">
+                        <div class="profile-code">
+                            <label><span>{{ t('siteAccount.code') }}</span><input v-model="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required :disabled="!!pending" /></label>
+                            <button type="button" class="button secondary" :disabled="!!pending || cooldown > 0 || !siteAccount.authenticated" @click="requestCode">{{ cooldown ? t('siteAccount.resendIn', { seconds: cooldown }) : t('siteAccount.sendCode') }}</button>
+                        </div>
+                        <p v-if="sent" class="profile-password-note" role="status">{{ t('siteAccount.codeSent') }} · {{ siteAccount.user?.email }}</p>
+                    </template>
                     <PasswordField v-model="newPassword" :label="t('siteAccount.replacementPassword')" :hint="t('siteAccount.passwordHint')" auto-complete="new-password" :disabled="!!pending || !siteAccount.authenticated" />
                     <PasswordField v-model="confirmation" :label="t('siteAccount.confirmPassword')" auto-complete="new-password" :disabled="!!pending || !siteAccount.authenticated" />
                 </div>
@@ -149,7 +175,9 @@ defineExpose({ open })
 .profile-password-section { display: grid; gap: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 .profile-password-section > .text-link { justify-self: start; white-space: normal; text-align: start; }
 .profile-password-fields { display: grid; gap: 18px; min-width: 0; }
-.profile-password-note { color: var(--muted); font-size: 12px; line-height: 1.8; }
+.profile-code { display: flex; align-items: flex-end; gap: 10px; }
+.profile-code label { flex: 1; }
+.profile-password-note { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .profile-form .dialog-actions { margin-top: 2px; }
 .profile-form .dialog-actions .button { flex: 1; }
 </style>
