@@ -36,7 +36,6 @@
     },
     "dependencies": {
         "@ark-ui/vue": "^5.39.3",
-        "@better-auth/infra": "^0.4.20",
         "@paddleocr/paddleocr-js": "0.4.2",
         "@vue/devtools-api": "^8.2.1",
         "better-auth": "1.6.23",
