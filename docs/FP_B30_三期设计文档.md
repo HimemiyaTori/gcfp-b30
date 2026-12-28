@@ -41,7 +41,7 @@ GitHub Pages 提供纯前端版。Cloudflare 版增加站内账号、成绩同�
 | 本地迁移、历史、最佳与趋势 | `src/db/database.ts`、`src/db/scoreRepository.ts` |
 | 同步 | `src/core/sync/` 下的 controller 编排流程，scheduler 调度，api 校验响应，reconcile 对齐历史，outbox 记录待提交操作 |
 | 共用字段和校验 | `shared/history.ts`，不依赖前端框架、数据库或翻译模块 |
-| 服务端路由、相册协议与同步 | `worker/index.ts`、`worker/nintendo.ts`、`worker/sync.ts`、`worker/migrations/` |
+| 服务端路由、相册协议与同步 | `worker/index.ts`、`worker/nintendo.ts`、`worker/sync.ts`、`worker/schema.sql` |
 
 ## 4. 架构与职责
 
@@ -357,7 +357,7 @@ Score 为 0～1,050,000 的整数。AP 成立时 FC 成立。每谱面可有多�
 
 #### 清空与异常回执的保护
 
-- 整份响应的 `count` 来自同一事务的独立计数。清空同时核对代次和 `resetGuard`，后者取当前账号最后一条回执的随机标识，空时为 `empty`。只用于清空前置判断，不作为增量游标。代次条件更新成功才由 `0005_reset.sql` 中的触发器清理关联数据
+- 整份响应的 `count` 来自同一事务的独立计数。清空同时核对代次和 `resetGuard`，后者取当前账号最后一条回执的随机标识，空时为 `empty`。只用于清空前置判断，不作为增量游标。代次条件更新成功才由 `worker/schema.sql` 中的触发器清理关联数据
 - 确认期间本机或云端发生变化，清空需重新确认。「保留云端」与「保留本地」也复核尚未归属的成绩，不能使用已过期的选择
 - 同账号代次变大时，确实未发送的新录按原来源重新排队。旧代次新增已经发出但回执丢失时，云端已清理回执，不能判定是否被接受。此时保留本机副本并标明「仅本机」，避免自动写回。并发手动新增被拒、绑定失效和去重期间被编辑的新录也保留本机并提示，换号及清空仍遵守第 8.2 节
 

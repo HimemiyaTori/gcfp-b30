@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { Miniflare } from 'miniflare'
 import { build } from 'esbuild'
@@ -81,11 +81,10 @@ export async function createAccountServer({ runtimeMode = true, externalFetch, a
         method: request.method, headers: request.headers, body: request.body ? await request.text() : undefined,
     }) } } }] })
     const db = await runtime.getD1Database('DB')
-    for (const name of (await readdir(new URL('../worker/migrations/', import.meta.url))).filter(name => name.endsWith('.sql')).sort()) {
-        const sql = await readFile(new URL(`../worker/migrations/${name}`, import.meta.url), 'utf8')
-        const statements = /^CREATE TRIGGER /m.test(sql) ? [sql] : sql.split(';')
-        await db.batch(statements.map(part => part.trim()).filter(Boolean).map(part => db.prepare(part))).catch(error => { throw new Error(name, { cause: error }) })
-    }
+    const sql = await readFile(new URL('../worker/schema.sql', import.meta.url), 'utf8')
+    // 只在下一条建表、索引或触发器语句前拆分，保留触发器内部的分号
+    const statements = sql.trim().split(/;\s*(?=(?:--[^\n]*\n\s*)*CREATE\b)/i)
+    await db.batch(statements.map(statement => db.prepare(statement)))
     const server = createServer(async (incoming, outgoing) => {
         try {
             const chunks = []
