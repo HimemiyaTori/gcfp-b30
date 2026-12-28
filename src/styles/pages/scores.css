@@ -13,17 +13,14 @@
 @media (--mobile) {
     .scores-heading {
         position: relative;
-        flex-wrap: nowrap;
         gap: 8px;
-    }
-    .scores-heading > .row {
-        min-width: 0;
+        padding-inline: 16px;
     }
     .scores-heading > .row h2 {
         white-space: nowrap;
     }
     .scores-heading-tools {
-        flex-wrap: nowrap;
+        margin-left: auto;
         gap: 6px;
     }
     .scores-heading .segmented {
@@ -61,6 +58,6 @@
         background: var(--soft);
     }
     .scores-heading .count-badge {
-        white-space: nowrap;
+        overflow-wrap: anywhere;
     }
 }

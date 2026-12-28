@@ -68,6 +68,7 @@ const selectedRating = computed(
     () => modeRatings.value.find((summary) => summary.mode === b30Mode.value)!,
 )
 const scoreFilters = ref(createScoreFilters())
+const showAllCharts = ref(false)
 const b30Filters = ref(createScoreFilters())
 const editor = ref<InstanceType<typeof ScoreEditorDialog>>()
 const ocr = ref<InstanceType<typeof OcrImportDialog>>()
@@ -233,6 +234,7 @@ onUnmounted(() => {
                     v-if="page === 'scores'"
                     :scores="scores"
                     v-model:filters="scoreFilters"
+                    v-model:show-all="showAllCharts"
                     @edit="editor?.open($event)"
                     @add="editor?.openChart($event)"
                     @song="songDetails?.open($event)"

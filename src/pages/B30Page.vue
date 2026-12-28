@@ -125,6 +125,8 @@ function ratingDescription(summary: ReturnType<typeof getModeB30>) {
             :items="rows"
             :sort="sort"
             :positions="positions"
+            :empty-title="hasFilters ? t('scores.noCharts') : undefined"
+            :empty-description="hasFilters ? t('scores.noChartsHint') : undefined"
             hide-mode
             ranked
             @sort="toggleSort"

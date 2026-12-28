@@ -40,8 +40,8 @@ defineExpose({ open })
 </script>
 
 <template>
-    <dialog ref="deleteDialog" class="editor-dialog" @cancel="pending && $event.preventDefault()">
-        <h2>{{ t('deleteHistory.title') }}</h2>
+    <dialog ref="deleteDialog" class="editor-dialog" aria-labelledby="delete-score-title" @cancel="pending && $event.preventDefault()">
+        <h2 id="delete-score-title">{{ t('deleteHistory.title') }}</h2>
         <p class="muted">
             {{ deleting?.[songLanguage] }} · {{ deleting?.difficulty }}
             {{ deleting?.level }} · {{ deleting?.score.toLocaleString(locale) }} · {{ deleting?.importedAt ? formatDisplayDateTime(deleting.importedAt, locale) : "--" }}

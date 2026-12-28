@@ -50,6 +50,7 @@ export function useScoreTable<T extends SortableChart>(
         : sortedItems.value,
     )
     const pagination = computed(() => ({ page: page.value, pageCount: pageCount.value }))
-    watch([() => toValue(items), sort], () => { page.value = 1 })
+    watch(sort, () => { page.value = 1 })
+    watch(pageCount, maximum => { if (page.value > maximum) page.value = maximum })
     return { rows, sort, toggleSort, resetSort, page, pagination }
 }

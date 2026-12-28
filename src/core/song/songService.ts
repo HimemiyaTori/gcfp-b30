@@ -85,6 +85,7 @@ export function formatSongPack(
 }
 export const formatLevel = (level: number) =>
     Number.isInteger(level) ? String(level) : `${Math.floor(level)}+`
+export const parseLevel = (label: string) => Number(label.replace('+', '.5'))
 
 export function getSongDisplay(song: Song, language: 'ja' | 'en') {
     return {

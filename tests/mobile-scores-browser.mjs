@@ -169,7 +169,7 @@ try {
     assert.equal(await page.getByLabel('排序', { exact: true }).inputValue(), 'score')
     await cards.first().getByText('1,040,000', { exact: true }).waitFor()
     await page.getByRole('textbox', { name: '搜索成绩', exact: true }).fill('no-such-song-mobile')
-    await page.getByRole('heading', { name: '暂时没有成绩', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '没有符合条件的谱面', exact: true }).waitFor()
     assert.equal(await page.locator('.table-pagination').count(), 0)
     await fits()
     // 电脑端历史在日语和英语界面下完整展示长曲名对应的所有列

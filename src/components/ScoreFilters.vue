@@ -3,7 +3,7 @@ import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-vue-next'
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { songLanguage } from '../composables/useSettings'
-import { sanitizeLevelInput } from '../core/score/filter'
+import { maxLevelLabel, minLevelLabel, sanitizeLevelInput } from '../core/score/filter'
 import { songCategories, type SongCategory } from '../data/categories'
 import SelectField from './common/SelectField.vue'
 
@@ -24,7 +24,7 @@ const activeFilters = computed(() => {
     if (category.value !== 'ALL') filters.push({ key: 'category', label: songCategories.find(item => item.id === category.value)?.[songLanguage.value] ?? category.value })
     if (!props.hideMode && mode.value !== 'ALL') filters.push({ key: 'mode', label: mode.value })
     if (difficulty.value !== 'ALL') filters.push({ key: 'difficulty', label: difficulty.value })
-    if (levelMin.value || levelMax.value) filters.push({ key: 'level', label: `${levelMin.value || '1'}–${levelMax.value || '14+'}` })
+    if (levelMin.value || levelMax.value) filters.push({ key: 'level', label: `${levelMin.value || minLevelLabel}–${levelMax.value || maxLevelLabel}` })
     return filters
 })
 function clearFilter(key: FilterKey) {
@@ -98,7 +98,7 @@ function writeLevel(event: Event, target: 'min' | 'max') {
             <div class="level-range" role="group" :aria-label="t('filters.level')">
                 <input
                     :value="levelMin"
-                    placeholder="1"
+                    :placeholder="minLevelLabel"
                     :aria-label="t('filters.levelMin')"
                     inputmode="text"
                     autocomplete="off"
@@ -107,7 +107,7 @@ function writeLevel(event: Event, target: 'min' | 'max') {
                 <span aria-hidden="true">–</span>
                 <input
                     :value="levelMax"
-                    placeholder="14+"
+                    :placeholder="maxLevelLabel"
                     :aria-label="t('filters.levelMax')"
                     inputmode="text"
                     autocomplete="off"

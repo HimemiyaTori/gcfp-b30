@@ -16,7 +16,7 @@ import { songCategories } from '../../data/categories'
 import type { ScoreRow } from '../../db/models'
 import ScoreTable, { type SongSelection } from '../ScoreTable.vue'
 import SongCover from '../SongCover.vue'
-import { afterDialogExit } from '../common/motion'
+import { afterDialogExit, isBackdropClick } from '../common/motion'
 import ScoreDeleteDialog from './ScoreDeleteDialog.vue'
 const basicChartFields: { key: keyof Chart; special?: keyof Chart }[] = [
     { key: 'combo', special: 'special' },
@@ -83,20 +83,6 @@ const updateName = computed(() => {
         date: update.date,
     })
 })
-function closeOnOutside(event: MouseEvent) {
-    const element = dialog.value
-    if (!element) return
-    const bounds = element.getBoundingClientRect()
-    const { clientX, clientY } = event
-    if (
-        clientX < bounds.left ||
-        clientX > bounds.right ||
-        clientY < bounds.top ||
-        clientY > bounds.bottom
-    )
-        close()
-}
-
 let source: HTMLElement | undefined
 function transition(opening: boolean, update: () => void) {
     const row = source
@@ -152,7 +138,7 @@ defineExpose({ open })
         ref="dialog"
         class="editor-dialog song-dialog"
         aria-labelledby="song-details-title"
-        @click="closeOnOutside"
+        @click.self="isBackdropClick($event) && close()"
         @cancel.prevent="close"
     >
         <template v-if="song && active">
