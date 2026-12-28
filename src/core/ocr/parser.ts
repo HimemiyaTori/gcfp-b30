@@ -34,6 +34,8 @@ export function parseInteger(text: string, label: string) {
     const formatted = text
         .normalize('NFKC')
         .replace(/\s/g, '')
+        // 相邻识别框可能重复读到同一个逗号，合并后仍校验每组位数
+        .replace(/,(?=,)/g, '')
         .replace(/[Oo]/g, '0')
         .replace(/[Il|]/g, '1')
     if (formatted.includes(',') && !/^\d{1,3}(,\d{3})+$/.test(formatted))
