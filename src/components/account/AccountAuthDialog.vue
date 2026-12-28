@@ -3,7 +3,7 @@ import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Gamepad2, Images, LoaderCircle, ScanLine } from 'lucide-vue-next'
 import AnimatedSuccess from '../common/AnimatedSuccess.vue'
-import { motionTiming } from '../common/motion'
+import { afterDialogExit, motionTiming } from '../common/motion'
 import PasswordField from '../common/PasswordField.vue'
 import NintendoBindDialog from '../album/NintendoBindDialog.vue'
 import { dismissCompletion, finishOnboarding, loginWithCode, loginWithPassword, register, sendCode, siteAccount, verifyRegistration } from '../../core/account/controller'
@@ -103,8 +103,9 @@ function cancel(event: Event) {
     else if (step.value === 'success') dismissCompletion()
 }
 function closed() {
+    if (dialog.value?.open) return
     clearTimeout(successTimer)
-    clearCredentials()
+    void afterDialogExit(dialog.value, clearCredentials)
     if (!binding.value && step.value === 'success') dismissCompletion()
 }
 defineExpose({ open })

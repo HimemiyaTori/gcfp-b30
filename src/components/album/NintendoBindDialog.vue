@@ -3,7 +3,7 @@ import { Check, ClipboardPaste, Cloud, ExternalLink, Images, KeyRound, LoaderCir
 import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AnimatedSuccess from '../common/AnimatedSuccess.vue'
-import { motionTiming } from '../common/motion'
+import { afterDialogExit, motionTiming } from '../common/motion'
 import { album, beginBinding, finishBinding, refreshBinding } from '../../core/album/controller'
 import { errorMessage } from '../../i18n'
 const emit = defineEmits<{ bound: []; closed: [bound: boolean] }>()
@@ -45,8 +45,9 @@ function close() {
     dialog.value?.close()
 }
 function closed() {
+    if (dialog.value?.open) return
     clearTimeout(timer)
-    callback.value = ''
+    void afterDialogExit(dialog.value, () => { callback.value = '' })
     const bound = step.value === 'success'
     emit('closed', bound)
     if (!bound) return

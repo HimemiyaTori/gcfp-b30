@@ -17,6 +17,7 @@ async function device() {
 // 在真实浏览器里准备升级前的本地库，随后从界面核对旧成绩及跨设备同步
 async function legacyDevice() {
     const page = await device()
+    await page.clock.install()
     await page.route('**/legacy.html', (route) =>
         route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>旧版</title>' }),
     )
@@ -59,6 +60,14 @@ async function login(page, address = email, choice) {
     await dialog.getByLabel('密码', { exact: true }).fill('account-test-password')
     await button(dialog, '登录').last().click()
     if (choice) await button(page, choice).click()
+    if (choice && choice !== '合并') {
+        const warning = page.getByRole('dialog', { name: choice, exact: true })
+        await warning.getByText(/永久/).waitFor()
+        await button(warning, '取消').click()
+        await warning.waitFor({ state: 'hidden' })
+        await button(page, choice).click()
+        await button(warning, choice).click()
+    }
     await page.getByText(/上次同步/).waitFor()
 }
 async function logout(page) {
@@ -67,13 +76,14 @@ async function logout(page) {
     await button(page.getByRole('dialog', { name: '退出登录' }), '退出登录').click()
     await button(page, '登录 / 注册').waitFor()
 }
-async function save(page, score, edit = false) {
+async function save(page, score, edit = false, chain) {
     await go(page, 'scores')
     await button(page, edit ? '编辑成绩' : '手动新增')
         .first()
         .click()
     const dialog = page.locator('dialog[open]')
     await dialog.getByLabel('Score', { exact: true }).fill(String(score))
+    if (chain != null) await dialog.getByLabel('Max Chain（可选）', { exact: true }).fill(String(chain))
     await button(dialog, '保存成绩').click()
     await dialog.waitFor({ state: 'hidden' })
 }
@@ -100,6 +110,16 @@ try {
     await login(a)
     await login(b)
     await expectScore(b, 910000)
+    // 补录连击数后，另一台设备能看到新值，成绩时间保持不变
+    await go(b, 'home')
+    const played = b.locator('.history-table .score-table time')
+    const scoreTime = await played.getAttribute('datetime')
+    await save(a, 910000, true, 120)
+    await sync(a)
+    await sync(b)
+    await go(b, 'home')
+    await b.locator('.history-table .score-table').getByText(/Max Chain 120/).waitFor()
+    assert.equal(await played.getAttribute('datetime'), scoreTime)
     // 不完整的快照不能覆盖本机成绩
     await b.route('**/api/sync/history', async (route) => {
         const original = await route.fetch()
@@ -131,7 +151,7 @@ try {
     const firstDay = await trend.locator('.trend-value').innerText()
     await logout(a)
     await save(a, 999999, true)
-    await a.clock.setFixedTime(new Date(Date.now() + 86400000))
+    await a.clock.setSystemTime(new Date(Date.now() + 86400000))
     await login(a, other)
     await go(a, 'scores')
     await a.locator('.table-scroll').first().waitFor()
@@ -151,7 +171,7 @@ try {
     await trend.getByRole('img').click({ position: { x: 1, y: 1 } })
     assert.equal(await trend.locator('.trend-value').innerText(), firstDay)
     await expectScore(a, 990000)
-    await a.clock.setFixedTime(new Date())
+    await a.clock.setSystemTime(new Date())
     const c = await device()
     await save(c, 980000)
     await login(c, email, '合并')
@@ -167,12 +187,10 @@ try {
     await expectScore(a, 980000)
     const d = await device()
     await save(d, 950000)
-    d.on('dialog', (dialog) => dialog.accept())
     await login(d, email, '保留云端')
     await expectScore(d, 980000)
     const e = await device()
     await save(e, 960000)
-    e.on('dialog', (dialog) => dialog.accept())
     await login(e, email, '保留本地')
     await sync(b)
     await expectScore(b, 960000)

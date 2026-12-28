@@ -49,7 +49,8 @@ try {
     await saved()
     const afterChainEdit = (await records())[0]
     assert.equal(afterChainEdit.maxChain, 190)
-    assert.equal(afterChainEdit.updatedAt, before.updatedAt)
+    // 手动补录也要刷新更新时间，让其他设备收到这次修正
+    assert.ok(afterChainEdit.updatedAt > before.updatedAt)
     await page.getByRole('button', { name: '编辑成绩' }).first().click()
     await dialog.getByLabel('Score', { exact: true }).fill('1000000')
     assert.equal(await dialog.getByRole('button', { name: '保存成绩', exact: true }).isDisabled(), true)

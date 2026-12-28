@@ -117,7 +117,7 @@ function rememberClick(event: MouseEvent) {
 }
 function setDialogOrigin(event: Event) {
     const dialog = event.target
-    if (!(dialog instanceof HTMLDialogElement) || dialog.open || dialog.classList.contains('song-dialog')) return
+    if (!(dialog instanceof HTMLDialogElement) || dialog.open || dialog.classList.contains('song-morph')) return
     const click = lastClick
     lastClick = undefined
     const focus = document.activeElement
@@ -137,7 +137,7 @@ async function navigateFromHash() {
 
     // 只让标题和顶层区块依次入场，避免长列表逐行播放
     const mobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches
-    const blocks = Array.from(content.value.children)
+    const blocks = Array.from(content.value.children).filter(block => !(block instanceof HTMLDialogElement))
     blocks.forEach((block, index) => {
         const offset = index === 0 ? 6 : mobile ? 10 : 16
         block.animate(
@@ -154,14 +154,20 @@ async function navigateFromHash() {
         )
     })
 }
-onMounted(() => window.addEventListener('hashchange', navigateFromHash))
-onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
+onMounted(() => {
+    window.addEventListener('hashchange', navigateFromHash)
+    // 原生捕获只记录动画起点，避免 Vue 按时间戳跳过同一毫秒内绑定的按钮事件
+    window.addEventListener('click', rememberClick, true)
+})
+onUnmounted(() => {
+    window.removeEventListener('hashchange', navigateFromHash)
+    window.removeEventListener('click', rememberClick, true)
+})
 </script>
 
 <template>
     <div
         :class="['app-shell', { 'sidebar-collapsed': sidebarCollapsed }]"
-        @click.capture="rememberClick"
         @beforetoggle.capture="setDialogOrigin"
     >
         <AppNavigation

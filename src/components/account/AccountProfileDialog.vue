@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { Camera, KeyRound, LoaderCircle } from 'lucide-vue-next'
 import AccountAvatar from '../common/AccountAvatar.vue'
 import PasswordField from '../common/PasswordField.vue'
+import { afterDialogExit } from '../common/motion'
 import { refreshAccount, saveAvatar, saveNickname, savePassword, siteAccount } from '../../core/account/controller'
 import { album } from '../../core/album/controller'
 import { compressAvatar } from '../../core/account/avatar'
@@ -32,7 +33,6 @@ function togglePassword() {
 }
 function reauthenticate() {
     dialog.value?.close()
-    clearPasswords()
     emit('reauthenticate')
 }
 
@@ -101,7 +101,7 @@ defineExpose({ open })
 </script>
 
 <template>
-    <dialog ref="dialog" class="editor-dialog profile-dialog" aria-labelledby="profile-dialog-title" @cancel="pending && $event.preventDefault()" @close="resetDraft">
+    <dialog ref="dialog" class="editor-dialog profile-dialog" aria-labelledby="profile-dialog-title" @cancel="pending && $event.preventDefault()" @close="afterDialogExit(dialog, resetDraft)">
         <div class="eyebrow">GROOVE ARCHIVE</div>
         <h2 id="profile-dialog-title">{{ t('siteAccount.editProfile') }}</h2>
         <form class="profile-form" @submit.prevent="save">
