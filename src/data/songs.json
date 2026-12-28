@@ -14801,94 +14801,94 @@
         "charts": {
             "easy": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 2,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 },
                 "advanced": {
                     "level": 3,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "normal": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 7,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 },
                 "advanced": {
                     "level": 8,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "hard": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 10.5,
-                    "combo": 0,
+                    "combo": null,
                     "special": null
                 },
                 "advanced": {
                     "level": 11.5,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "master": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 12.5,
-                    "combo": 0,
+                    "combo": null,
                     "special": null
                 },
                 "advanced": {
                     "level": 13,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             }
         }
@@ -14908,94 +14908,94 @@
         "charts": {
             "easy": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 5,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 },
                 "advanced": {
                     "level": 6,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "normal": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 7,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 },
                 "advanced": {
                     "level": 9,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "hard": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 12.5,
-                    "combo": 0,
+                    "combo": null,
                     "special": null
                 },
                 "advanced": {
                     "level": 13,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "master": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 14.5,
-                    "combo": 0,
+                    "combo": null,
                     "special": null
                 },
                 "advanced": {
                     "level": 15,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             }
         }
@@ -15015,94 +15015,94 @@
         "charts": {
             "easy": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 3,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 },
                 "advanced": {
                     "level": 3,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "normal": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 7,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 },
                 "advanced": {
                     "level": 7,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "hard": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 9,
-                    "combo": 0,
+                    "combo": null,
                     "special": null
                 },
                 "advanced": {
                     "level": 10,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             },
             "master": {
                 "notes": {
-                    "circle": 0,
-                    "advCircle": 0,
-                    "leftRightCircle": 0,
-                    "square": 0,
-                    "hold": 0,
-                    "advHold": 0,
-                    "arrow": 0,
-                    "advArrow": 0,
-                    "leftRightArrow": 0
+                    "circle": null,
+                    "advCircle": null,
+                    "leftRightCircle": null,
+                    "square": null,
+                    "hold": null,
+                    "advHold": null,
+                    "arrow": null,
+                    "advArrow": null,
+                    "leftRightArrow": null
                 },
                 "basic": {
                     "level": 12.5,
-                    "combo": 0,
+                    "combo": null,
                     "special": null
                 },
                 "advanced": {
                     "level": 12.5,
-                    "combo": 0,
-                    "special": 0
+                    "combo": null,
+                    "special": null
                 }
             }
         }
