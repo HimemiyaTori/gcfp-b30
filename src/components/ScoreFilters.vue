@@ -3,10 +3,12 @@ import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-vue-next'
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { songLanguage } from '../composables/useSettings'
-import { maxLevelLabel, minLevelLabel, sanitizeLevelInput } from '../core/score/filter'
+import { sanitizeLevelInput } from '../core/score/filter'
 import { songCategories, type SongCategory } from '../data/categories'
 import SelectField from './common/SelectField.vue'
 
+const minLevelLabel = '1'
+const maxLevelLabel = '15'
 const props = defineProps<{ hideMode?: boolean }>()
 const { t } = useI18n()
 const expanded = ref(false)

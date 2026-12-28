@@ -1,11 +1,7 @@
 import type { ScoreRow } from '../../db/models'
 import type { SongCategory } from '../../data/categories'
 import { searchSongs } from '../search/songSearch'
-import { formatLevel, parseLevel, songService } from '../song/songService'
-
-const levels = songService.songs.flatMap(song => song.charts.map(chart => chart.level))
-export const minLevelLabel = formatLevel(Math.min(...levels))
-export const maxLevelLabel = formatLevel(Math.max(...levels))
+import { parseLevel } from '../song/songService'
 
 export interface ScoreFiltersState {
     query: string
