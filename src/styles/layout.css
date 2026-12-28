@@ -24,14 +24,11 @@
 }
 .brand-mark {
     flex-shrink: 0;
-    background: var(--brand-gradient);
-    color: #fff;
-    width: 38px;
+    width: 42px;
     height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px 12px 12px 3px;
-    box-shadow: 0 4px 12px #529de630;
+    /* 抵消 SVG 两侧的透明留白 */
+    margin-inline: -2px;
+    filter: drop-shadow(0 4px 6px #529de630);
 }
 .brand strong {
     font-size: 14px;
@@ -655,9 +652,6 @@ main {
 }
 .active-dot {
     background: var(--brand-gradient);
-}
-.brand-mark {
-    color: #172039;
 }
 @media (--mobile) {
     .topbar {

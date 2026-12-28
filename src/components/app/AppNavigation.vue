@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, ChevronsLeft } from 'lucide-vue-next'
+import { ChevronsLeft } from 'lucide-vue-next'
 import { onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { navigation, type Page } from '../../navigation'
@@ -23,7 +23,8 @@ onUnmounted(() => narrowSidebar.removeEventListener('change', syncSidebarToViewp
             href="#home"
             class="brand row gap-3"
             :aria-label="t('sidebar.home')"
-            ><span class="brand-mark"><Activity :size="24" /></span>
+        >
+            <img class="brand-mark" src="/favicon.svg" alt="" />
             <div class="sidebar-copy">
                 <strong>GROOVE<span>ARCHIVE</span></strong
                 ><small>FUTURE PERFORMERS</small>
