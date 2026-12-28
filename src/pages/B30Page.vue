@@ -22,14 +22,9 @@ const { t } = useI18n()
 function ratingDescription(summary: ReturnType<typeof getModeB30>) {
     const { items } = summary
     if (items.length === 30) {
-        const averageLevel = items.reduce(
-            (sum, item) => sum + Number(item.level.replace('+', '')) + (item.level.endsWith('+') ? 0.5 : 0),
-            0,
-        ) / items.length
-        const averageScore = items.reduce((sum, item) => sum + item.score, 0) / items.length
         return t('b30.averages', {
-            level: averageLevel.toFixed(2),
-            score: Math.round(averageScore).toLocaleString('en-US'),
+            level: summary.averageLevel.toFixed(2),
+            score: summary.averageScore.toLocaleString('en-US'),
         })
     }
     return summary.count

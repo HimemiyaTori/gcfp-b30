@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { parseLevel } from '../core/song/songService'
 import { computed } from 'vue'
 import type { getModeB30 } from '../core/rating/calculator'
 import { coverThumbUrl } from '../core/song/cover'
@@ -11,8 +12,6 @@ const props = defineProps<{
 }>()
 const asset = (name: string) => `${import.meta.env.BASE_URL}images/b30/${name}`
 const logo = `${import.meta.env.BASE_URL}images/gcfp-logo.png`
-const chartConstant = (level: string) =>
-    (Number(level.replace('+', '')) + (level.endsWith('+') ? 0.5 : 0)).toFixed(1)
 const backgrounds: Record<string, string> = {
     EASY: 'Basic',
     NORMAL: 'Advance',
@@ -22,20 +21,6 @@ const backgrounds: Record<string, string> = {
 const slots = computed(() =>
     Array.from({ length: 30 }, (_, i) => props.summary.items[i]),
 )
-const average = computed(() =>
-    Math.round(
-        props.summary.items.reduce((sum, item) => sum + item.score, 0) /
-            (props.summary.items.length || 1),
-    ).toLocaleString('en-US'),
-)
-const averageConstant = computed(() => {
-    const items = props.summary.items
-    if (!items.length) return '—'
-    return (
-        items.reduce((sum, item) => sum + Number(chartConstant(item.level)), 0) /
-        items.length
-    ).toFixed(2)
-})
 </script>
 
 <template>
@@ -67,9 +52,9 @@ const averageConstant = computed(() => {
         <div class="poster-summary">
             <div class="poster-summary-average">
                 <span class="poster-summary-label">Avg.</span>
-                <b>{{ summary.items.length ? average : '—' }}</b>
+                <b>{{ summary.items.length ? summary.averageScore.toLocaleString('en-US') : '—' }}</b>
                 <span class="poster-summary-divider"></span>
-                <b>{{ averageConstant }}</b>
+                <b>{{ summary.items.length ? summary.averageLevel.toFixed(2) : '—' }}</b>
             </div>
             <div class="poster-summary-floor">
                 <span class="poster-summary-label">Floor</span>
@@ -115,7 +100,7 @@ const averageConstant = computed(() => {
                             {{ item.score.toLocaleString('en-US') }}
                         </div>
                         <div class="poster-chart-rating">
-                            {{ chartConstant(item.level) }} <span>→</span>
+                            {{ parseLevel(item.level).toFixed(1) }} <span>→</span>
                             {{ item.rating.toFixed(2) }}
                         </div>
                     </div>

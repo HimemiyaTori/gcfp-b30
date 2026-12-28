@@ -1,3 +1,4 @@
+import { parseLevel } from '../song/songService'
 import { isValidScore } from '../score/validation'
 import type { ScoreRow } from '../../db/models'
 import { createScoreComparator } from '../scoreSort'
@@ -40,7 +41,9 @@ export function getModeB30(scores: readonly ScoreRow[], mode: RatingMode) {
     const rating = getTotalRating(items.map(score => score.rating))
     return {
         mode,
-        label: mode === 'BASIC' ? 'BASIC' : 'ADVANCED',
+        label: mode,
+        averageLevel: items.reduce((sum, row) => sum + parseLevel(row.level), 0) / (items.length || 1),
+        averageScore: Math.round(items.reduce((sum, row) => sum + row.score, 0) / (items.length || 1)),
         items,
         rating,
         floor: items.at(-1)?.rating ?? null,

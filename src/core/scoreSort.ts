@@ -1,3 +1,4 @@
+import { parseLevel } from './song/songService'
 import { getRankByScore } from './rating/rank'
 
 export type ScoreSortKey = 'title' | 'difficulty' | 'level' | 'score' | 'rank' | 'rating' | 'updatedAt' | 'importedAt'
@@ -21,9 +22,9 @@ export interface SortableChart {
 const difficulties = ['EASY', 'NORMAL', 'HARD', 'MASTER']
 const ranks = ['E', 'D', 'C', 'B', 'A', 'AA', 'AAA', 'S', 'S+', 'SS', 'SS+', 'SSS', 'SSS+']
 
-function levelValue(score: SortableChart): number {
-    return Number(score.level.replace('+', '')) + (score.level.includes('+') ? .5 : 0)
-}
+const options = { numeric: true, sensitivity: 'base' } as const
+const collators = { ja: new Intl.Collator('ja', options), en: new Intl.Collator('en', options) }
+
 function numberDelta(left?: number, right?: number) {
     if (left == null || right == null) return 0
     return left - right
@@ -37,7 +38,7 @@ export function lacksSortMetric(row: SortableChart, key: ScoreSortKey) {
 }
 
 export function compareChartIdentity(a: SortableChart, b: SortableChart, language: 'ja' | 'en') {
-    const collator = new Intl.Collator(language, { numeric: true, sensitivity: 'base' })
+    const collator = collators[language]
     const title = collator.compare(a[language], b[language])
     const mode = Number(a.mode === 'ADVANCED') - Number(b.mode === 'ADVANCED')
     const difficulty = difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty)
@@ -49,10 +50,10 @@ export function createScoreComparator(
     language: 'ja' | 'en',
     { primaryOnly = false }: { primaryOnly?: boolean } = {},
 ) {
-    const collator = new Intl.Collator(language, { numeric: true, sensitivity: 'base' })
+    const collator = collators[language]
     return (a: SortableChart, b: SortableChart): number => {
         const title = collator.compare(a[language], b[language])
-        const level = levelValue(a) - levelValue(b)
+        const level = parseLevel(a.level) - parseLevel(b.level)
         const difficulty = difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty)
         const mode = Number(a.mode === 'ADVANCED') - Number(b.mode === 'ADVANCED')
         const score = numberDelta(a.score, b.score)
