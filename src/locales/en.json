@@ -27,7 +27,7 @@
             "settings": "Adjust the look and song info to make this space your own.",
             "account": "Link a Nintendo Account to sync scores automatically, and adjust the look and song info to make this space your own."
         },
-        "localData": "On this device",
+        "homeTagline": "Play at your own pace",
         "loading": "Loading local scores…",
         "footerTagline": "Records for every play you love",
         "excelOneFile": "Upload one Excel file at a time, and upload screenshots separately.",

@@ -27,7 +27,7 @@
             "settings": "調整外觀與曲目資訊，讓這裡更像你的空間。",
             "account": "綁定 Nintendo 帳號自動同步成績，調整外觀與曲目資訊，讓這裡更像你的空間。"
         },
-        "localData": "本機成績",
+        "homeTagline": "找到你的節奏",
         "loading": "正在載入本機成績…",
         "footerTagline": "為每一次熱愛留下紀錄",
         "excelOneFile": "Excel 請一次上傳一個檔案，成績截圖請另外上傳。",

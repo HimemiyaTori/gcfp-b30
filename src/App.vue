@@ -217,7 +217,7 @@ onUnmounted(() => {
                         @notify="notify"
                     />
                     <div v-if="page === 'home'" class="demo-label">
-                        LOCAL DATA <span>{{ t('app.localData') }}</span>
+                        FIND YOUR GROOVE <span>{{ t('app.homeTagline') }}</span>
                     </div>
                 </div>
                 <HomePage

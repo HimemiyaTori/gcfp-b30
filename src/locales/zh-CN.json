@@ -27,7 +27,7 @@
             "settings": "调整外观与曲目信息，让这里更像你的空间。",
             "account": "绑定 Nintendo 账号自动同步成绩，调整外观与曲目信息，让这里更像你的空间。"
         },
-        "localData": "本机成绩",
+        "homeTagline": "找到你的节奏",
         "loading": "正在加载本地成绩…",
         "footerTagline": "为每一次热爱留下记录",
         "excelOneFile": "Excel 请一次上传一个文件，成绩截图请单独上传。",
