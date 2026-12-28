@@ -3,7 +3,7 @@ import type { ScoreAchievements } from '../../db/models'
 import { t } from '../../i18n'
 import { validateAchievements, validateScore } from '../score/validation'
 import { getSongSearchTitles, normalizeSongText } from '../search/songText'
-import { songService } from '../song/songService'
+import { parseLevel, songService } from '../song/songService'
 
 export type Layout = 'result' | 'select'
 export interface OcrFields {
@@ -64,6 +64,7 @@ function nearLongStatus(value: string) {
         ['FULLCHAIN', 'fc'],
         ['ALLPERFECT', 'ap'],
         ['MISSIONCLEAR', 'mission'],
+        ['MISSIONFAILED', 'mission'],
     ] as const
 
     // 长状态词允许2字符容错
@@ -75,7 +76,6 @@ function nearLongStatus(value: string) {
 }
 export function parseStatus(text: string) {
     const value = compact(text)
-    if (/^MISSI?ONCLEAR$/.test(value)) return 'mission'
     if (value === 'ALLPERFECT' || value === 'AP') return 'ap'
     if (value === 'FULLCHAIN' || value === 'FC') return 'fc'
     if (value === 'CLEAR' || value === 'FAILED' || value === 'FAIL')
@@ -137,8 +137,7 @@ export function parseFields(fields: OcrFields): Recognition {
     const difficulty = compact(fields.difficulty).toLowerCase()
     const level = fields.level.normalize('NFKC').replace(/\s/g, '')
     if (!/^\d{1,2}\+?$/.test(level)) throw new Error(t('ocr.errors.level'))
-    const levelValue =
-        Number(level.replace('+', '')) + (level.endsWith('+') ? 0.5 : 0)
+    const levelValue = parseLevel(level)
     const charts = song.charts.filter(
         (c) =>
             c.mode === mode &&

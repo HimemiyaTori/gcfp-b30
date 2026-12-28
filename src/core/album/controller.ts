@@ -1,6 +1,8 @@
+import { checkContext } from '../sync/outbox'
+import { beforeRecognition, sync } from '../sync/controller'
 import { reactive, watch } from 'vue'
 import { liveQuery } from 'dexie'
-import { database } from '../../db/database'
+import { database, databaseReady } from '../../db/database'
 import { initialAlbumState, type AlbumItem, type AlbumStage, type AlbumState } from '../../db/albumModels'
 import { scoreRepository } from '../../db/scoreRepository'
 import { saveRecognition } from '../../db/recognitionRepository'
@@ -9,13 +11,14 @@ import { createSharedRecognizer } from '../ocr/shared'
 import { credentialLock, download, request, type AlbumMedia, type Binding, type MediaResponse } from './api'
 import { AlbumError, DomainError } from '../errors'
 import { currentLanguage, errorMessage, t } from '../../i18n'
-import type { ImportJob } from '../ocr/models'
+import { isSettled, type ImportJob } from '../ocr/models'
 import { pinia } from '../../stores'
 import { useRecognitionStore } from '../../stores/recognition'
 import { formatDisplayDateTime } from '../dateTime'
+import { accountContext } from '../../db/accountContext'
+import { refreshAccount, siteAccount } from '../account/controller'
 const recognition = useRecognitionStore(pinia)
 const task = recognition.tasks.album
-const MARKER = 'groove-nintendo-bound'
 // 打开网页时距上次更新不足 3 分钟不自动更新，任意两次更新至少间隔 10 秒
 export const AUTO_UPDATE_INTERVAL = 3 * 60000
 export const UPDATE_COOLDOWN = 10000
@@ -24,6 +27,7 @@ const retryable: AlbumStage[] = ['failed', 'retry_wait', 'canceled']
 export interface AlbumJob extends ImportJob { mediaId: string }
 export const album = reactive({
     configured: undefined as boolean | undefined,
+    legacyAvailable: false,
     state: initialAlbumState(),
     retryableItems: [] as AlbumItem[],
     importedCount: 0,
@@ -35,39 +39,45 @@ let aborter: AbortController | undefined
 let active: AlbumState | undefined
 let canceled = false
 let started = false
-function marker(value: boolean) { try { if (value) localStorage.setItem(MARKER, '1'); else localStorage.removeItem(MARKER) } catch {} }
 async function localBinding(binding: Omit<Binding, 'configured'> & { configured?: boolean }) {
     await database.transaction('rw', database.albumState, database.recognitionRuns, async () => {
         const state = await database.albumState.get('album') ?? initialAlbumState()
-        const changed = state.accountId !== binding.accountId || state.bindingId !== binding.bindingId
+        checkContext()
+        const changed = state.remoteGeneration !== binding.generation || state.accountId !== binding.accountId || state.bindingId !== binding.bindingId
         // 换绑或解绑后清除旧账号的更新记录与识别结果，新绑定可立即更新
         if (changed) await database.recognitionRuns.delete('album')
         await database.albumState.put(changed
-            ? { ...state, accountId: binding.accountId, bindingId: binding.bindingId, nickname: binding.nickname, avatarUrl: binding.avatarUrl, bindingGeneration: state.bindingGeneration + 1, nextAllowedAt: 0, lastCheckedAt: undefined, lastImportedAt: undefined, mediaCount: undefined }
-            : { ...state, nickname: binding.nickname, avatarUrl: binding.avatarUrl })
+            ? { ...state, remoteGeneration: binding.generation, accountId: binding.accountId, bindingId: binding.bindingId, nickname: binding.nickname, avatarUrl: binding.avatarUrl, bindingGeneration: state.bindingGeneration + 1, nextAllowedAt: binding.nextAllowedAt ?? 0, lastCheckedAt: binding.lastCheckedAt ?? undefined, lastImportedAt: undefined, mediaCount: undefined }
+            : { ...state, remoteGeneration: binding.generation, nickname: binding.nickname, avatarUrl: binding.avatarUrl, nextAllowedAt: Math.max(state.nextAllowedAt, binding.nextAllowedAt ?? 0), lastCheckedAt: binding.lastCheckedAt ?? state.lastCheckedAt })
     })
     if (binding.configured !== undefined) album.configured = binding.configured
-    marker(binding.status === 'active')
+    if ('legacyAvailable' in binding) album.legacyAvailable = !!binding.legacyAvailable
 }
-export async function refreshBinding() {
+function loadBinding(path: string, body?: object) {
     return credentialLock(async () => {
-        const binding = await request<Binding>('nintendo/binding')
+        const binding = await request<Binding>(path, body ? 'POST' : 'GET', body)
         await localBinding(binding)
         return binding
     })
+}
+export function refreshBinding() {
+    return loadBinding('nintendo/binding')
 }
 export async function beginBinding() {
     return credentialLock(() => request<{ url: string }>('nintendo/auth/start', 'POST', { consent: true }))
 }
 export async function finishBinding(callback: string) {
     aborter?.abort()
-    const binding = await credentialLock(async () => {
-        const binding = await request<Binding>('nintendo/auth/complete', 'POST', { callback })
-        await localBinding(binding)
-        return binding
-    })
+    const binding = await loadBinding('nintendo/auth/complete', { callback })
     album.error = ''
+    await refreshAccount()
     return binding
+}
+export async function migrateBinding() {
+    let migrationId = sessionStorage.getItem('groove-nintendo-migration')
+    if (!migrationId) { migrationId = crypto.randomUUID(); sessionStorage.setItem('groove-nintendo-migration', migrationId) }
+    await loadBinding('nintendo/binding/migrate', { consent: true, migrationId })
+    await refreshAccount()
 }
 export async function unbind() {
     aborter?.abort()
@@ -77,10 +87,11 @@ export async function unbind() {
     })
     album.error = ''
 }
-function valid(item: AlbumItem, state: AlbumState) { return item.accountId === state.accountId && item.datasetEpoch === state.datasetEpoch && item.bindingGeneration === state.bindingGeneration }
+function valid(item: AlbumItem, state: AlbumState) { return item.userId === accountContext.userId && item.accountId === state.accountId && item.datasetEpoch === state.datasetEpoch && item.bindingGeneration === state.bindingGeneration }
 async function save(item: AlbumItem) {
     await database.transaction('rw', database.albumItems, database.albumState, async () => {
         const state = await database.albumState.get('album') ?? initialAlbumState()
+        checkContext()
         if (!valid(item, state)) throw new DomainError('album.stale')
         // 持久化纯数据，避免把 Vue 候选代理对象交给 IndexedDB
         await database.albumItems.put(JSON.parse(JSON.stringify(item)) as AlbumItem)
@@ -88,13 +99,14 @@ async function save(item: AlbumItem) {
 }
 async function recordError(error: unknown) {
     album.error = errorMessage(error)
+    if (error instanceof AlbumError && ['login_required', 'account_changed'].includes(error.code)) {
+        aborter?.abort()
+        await refreshAccount()
+        return
+    }
     if (error instanceof AlbumError && error.code === 'reauth_required') {
         aborter?.abort()
-        // 登录失效后清除 Cookie 与本地绑定，由用户重新绑定
-        await credentialLock(async () => {
-            await request('nintendo/binding', 'DELETE').catch(() => {})
-            await localBinding({ status: 'unbound' })
-        }).catch(() => {})
+        // 上游授权失效保留账号绑定，让用户重新授权，不自动撤销其他设备的绑定
         return
     }
     if (error instanceof AlbumError && error.retryAt > Date.now()) await database.transaction('rw', database.albumState, async () => {
@@ -128,27 +140,51 @@ async function fetchMedia(manual: boolean, signal: AbortSignal) {
         if (!latest || latest.datasetEpoch !== state.datasetEpoch || latest.bindingGeneration !== state.bindingGeneration) throw new DomainError('album.stale')
         await database.albumState.put({ ...latest, avatarUrl: result.avatarUrl ?? latest.avatarUrl, lastCheckedAt: Date.now(), mediaCount: result.media.length })
     })
+    void refreshAccount()
     return { result, state }
 }
-async function collect(result: MediaResponse, state: AlbumState) {
+async function collect(result: MediaResponse, state: AlbumState, signal: AbortSignal) {
     const now = Date.now()
     const visible = new Set(result.media.map(media => media.mediaId))
-    const known = new Map((await database.albumItems.where('accountId').equals(state.accountId!).toArray()).map(item => [item.mediaId, item]))
+    const aligned = await database.syncState.get('current')
+    if (!aligned || aligned.userId !== accountContext.userId) throw new DomainError('album.stale')
+    const known = new Map((await database.albumItems.where('accountId').equals(state.accountId!).toArray())
+        .filter(item => item.datasetEpoch === state.datasetEpoch &&
+            (item.userId === aligned.userId || (!item.userId && finished.has(item.stage))))
+        .map(item => [item.mediaId, item]))
     const queue: AlbumItem[] = []
-    // 清空成绩前的截图不再录入；重新绑定后接着处理旧绑定未完成的截图
+    const seen = new Set<string>()
+    if (state.remoteGeneration !== undefined) {
+        const ids = [...visible]
+        for (let offset = 0; offset < ids.length; offset += 50) {
+            try {
+                const response = await request<{mediaIds:string[]}>('album/seen', 'POST', {
+                    bindingId: state.bindingId, mediaIds: ids.slice(offset, offset + 50),
+                }, signal)
+                for (const id of response.mediaIds) seen.add(id)
+            } catch {
+                signal.throwIfAborted()
+                break
+            }
+        }
+    }
+    // 查询失败时继续识别，提交仍由云端去重
     const pick = (item: AlbumItem) => {
         if (item.datasetEpoch !== state.datasetEpoch || finished.has(item.stage)) return
-        if (item.bindingGeneration !== state.bindingGeneration) queue.push({ ...item, bindingGeneration: state.bindingGeneration, stage: item.candidate ? 'pending_commit' : 'discovered', attempts: 0, retryAt: 0 })
-        else if (!visible.has(item.mediaId) || (item.retryAt ?? 0) <= now) queue.push(item)
+        if (item.bindingGeneration !== state.bindingGeneration || item.cloudEpoch !== aligned.datasetEpoch) return
+        if (!visible.has(item.mediaId) || (item.retryAt ?? 0) <= now) queue.push(item)
     }
     for (const media of [...result.media].sort((a, b) => (a.capturedAt ?? 0) - (b.capturedAt ?? 0))) {
+        if (seen.has(media.mediaId)) continue
         const item = known.get(media.mediaId)
-        if (item) pick(item)
-        else queue.push({ accountId: state.accountId!, mediaId: media.mediaId, applicationId: media.applicationId, capturedAt: media.capturedAt, datasetEpoch: state.datasetEpoch, bindingGeneration: state.bindingGeneration, stage: 'discovered', attempts: 0, recognitionVersion: '3a-1' })
+        // 已完成的记录继续去重，旧绑定的未完成候选必须重新取图
+        if (item && (finished.has(item.stage) || (item.bindingGeneration === state.bindingGeneration &&
+            item.cloudEpoch === aligned.datasetEpoch))) pick(item)
+        else queue.push({ userId: aligned.userId, cloudEpoch: aligned.datasetEpoch, accountId: state.accountId!, mediaId: media.mediaId, applicationId: media.applicationId, capturedAt: media.capturedAt, datasetEpoch: state.datasetEpoch, bindingGeneration: state.bindingGeneration, stage: 'discovered', attempts: 0, recognitionVersion: '3a-1' })
     }
     // 已识别的截图即使从云端消失也继续入库，其余未完成的记录标记原图过期
     for (const item of known.values()) {
-        if (visible.has(item.mediaId) || item.datasetEpoch !== state.datasetEpoch || finished.has(item.stage)) continue
+        if (visible.has(item.mediaId) || !valid(item,state) || item.cloudEpoch !== aligned.datasetEpoch || finished.has(item.stage)) continue
         if (item.candidate) pick(item)
         else await save({ ...item, bindingGeneration: state.bindingGeneration, stage: 'expired', reason: t('album.imageUnavailable') })
     }
@@ -197,7 +233,7 @@ async function importQueue(queue: AlbumItem[], visible: AlbumMedia[], state: Alb
                 }
                 item = { ...item, contentHash: await digest(blob) }
                 const duplicates = await database.albumItems.where('[accountId+contentHash]').equals([item.accountId, item.contentHash!]).toArray()
-                if (duplicates.some(other => other.mediaId !== item.mediaId && ['imported', 'skipped'].includes(other.stage))) {
+                if (duplicates.some(other => other.datasetEpoch === state.datasetEpoch && (!other.userId || other.userId === accountContext.userId) && other.mediaId !== item.mediaId && ['imported', 'skipped'].includes(other.stage))) {
                     await save({ ...item, stage: 'skipped', reason: t('album.duplicate') })
                     Object.assign(job, { status: 'skipped', error: t('album.duplicate') })
                     continue
@@ -218,7 +254,7 @@ async function importQueue(queue: AlbumItem[], visible: AlbumMedia[], state: Alb
                 item = { ...item, stage: 'pending_commit', reason: undefined, candidate: { songId: result.songId, chartId: result.chartId, score: result.score, ...result.achievements, updatedAt: timeValid ? time! : Date.now() } }
                 await save(item)
             }
-            const saved = await scoreRepository.commitAlbum(item.accountId, item.mediaId, item.candidate!)
+            const saved = await scoreRepository.commitAlbum(item, item.candidate!)
             tally.recorded += Number(saved.recorded)
             tally.updated += Number(saved.updated)
             Object.assign(job, saved.recorded ? { status: 'success', error: '' } : { status: 'skipped', error: t('ocr.errors.recentDuplicate') })
@@ -238,6 +274,7 @@ async function importQueue(queue: AlbumItem[], visible: AlbumMedia[], state: Alb
     }
 }
 export async function scan(manual = false) {
+    if (!siteAccount.authenticated) return
     if (!recognition.begin('album', 'checking')) return
     album.error = ''
     canceled = false
@@ -248,6 +285,8 @@ export async function scan(manual = false) {
     let checked = false
     let failure: string | undefined
     try {
+        await beforeRecognition()
+        if (sync.choosing || !siteAccount.authenticated || document.hidden) return
         active = await database.albumState.get('album') ?? initialAlbumState()
         controller.signal.throwIfAborted()
         if (!navigator.locks) throw new DomainError('album.locksRequired')
@@ -256,7 +295,7 @@ export async function scan(manual = false) {
             const { result, state } = await credentialLock(() => fetchMedia(manual, controller.signal), controller.signal)
             active = state
             controller.signal.throwIfAborted()
-            const queue = await collect(result, state)
+            const queue = await collect(result, state, controller.signal)
             controller.signal.throwIfAborted()
             checked = true
             task.jobs = queue.map((item, index): AlbumJob => ({ mediaId: item.mediaId, name: label(item.capturedAt), index: index + 1, status: 'queued', error: '' }))
@@ -277,14 +316,14 @@ export async function scan(manual = false) {
         const latest = scanned && await database.albumState.get('album').catch(() => undefined)
         if (latest && latest.datasetEpoch === scanned.datasetEpoch && latest.bindingGeneration === scanned.bindingGeneration)
             await saveRecognition('album', task.jobs, previews, t('album.deferred'), scanned).catch(() => {})
-        for (const job of task.jobs) if (job.status === 'queued' || job.status === 'running') Object.assign(job, { status: 'skipped', error: t('album.deferred') })
+        for (const job of task.jobs) if (!isSettled(job)) Object.assign(job, { status: 'skipped', error: t('album.deferred') })
         recognition.finish('album', { checked, found: task.jobs.length, ...tally, canceled: canceled && controller.signal.aborted, error: failure })
     }
 }
 export function cancel() { canceled = true; aborter?.abort() }
 function listRetryable(state: AlbumState) {
     return database.albumItems.where('[accountId+datasetEpoch+stage]')
-        .anyOf(retryable.map(stage => [state.accountId!, state.datasetEpoch, stage])).toArray()
+        .anyOf(retryable.map(stage => [state.accountId!, state.datasetEpoch, stage])).filter(item => valid(item,state)).toArray()
 }
 export async function retryFailed() {
     await database.transaction('rw', database.albumItems, database.albumState, async () => {
@@ -307,6 +346,9 @@ function whenVisible(work: () => void) {
 export function initializeAlbum() {
     if (started) return
     started = true
+    void databaseReady.then(() => mountAlbum()).catch(() => { album.error = t('album.failed') })
+}
+function mountAlbum() {
     const failed = () => { album.error = t('album.failed') }
     liveQuery(async () => await database.albumState.get('album') ?? initialAlbumState()).subscribe({
         next: state => {
@@ -330,7 +372,10 @@ export function initializeAlbum() {
         })
         onCleanup(() => subscription.unsubscribe())
     }, { immediate: true })
-    let bound = false
-    try { bound = localStorage.getItem(MARKER) === '1' } catch {}
-    if (bound) void refreshBinding().then(() => whenVisible(() => void scan())).catch(recordError)
+    watch(() => sync.choosing, (choosing,previous) => {
+        if (previous && !choosing && sync.busy && !sync.error && album.state.accountId) whenVisible(() => void scan())
+    })
+    if (siteAccount.authenticated) void refreshBinding().then(binding => {
+        if (binding.status === 'active') whenVisible(() => void scan())
+    }).catch(recordError)
 }

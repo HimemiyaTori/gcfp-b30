@@ -5,6 +5,7 @@
 .filter-bar {
     padding: 22px 24px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 15px;
 }
@@ -26,6 +27,7 @@
     padding: 11px 0;
 }
 .filter-bar > .row {
+    flex-wrap: wrap;
     color: var(--muted);
 }
 .filter-chips {
@@ -71,11 +73,6 @@
     background: transparent;
     padding: 11px 0;
     text-align: center;
-}
-@media (max-width: 1200px) {
-    .filter-bar {
-        flex-wrap: wrap;
-    }
 }
 @media (--mobile) {
     .filter-bar {
@@ -144,10 +141,4 @@
         width: 0;
         min-width: 0;
     }
-}
-.filter-bar {
-    flex-wrap: wrap;
-}
-.filter-bar > .row {
-    flex-wrap: wrap;
 }

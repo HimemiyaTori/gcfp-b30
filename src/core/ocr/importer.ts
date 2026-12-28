@@ -1,3 +1,4 @@
+import { isSettled } from './models'
 import { liveQuery } from 'dexie'
 import { database } from '../../db/database'
 import { scoreRepository } from '../../db/scoreRepository'
@@ -12,6 +13,11 @@ import { errorMessage, t } from '../../i18n'
 export const MAX_IMPORT_FILES = 60
 let controller: AbortController | undefined
 let pending: (File | undefined)[] = []
+
+function imageError(file: File) {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return t('ocr.errors.type')
+    if (!file.size || file.size > 20 * 1024 * 1024) return t('ocr.errors.size')
+}
 
 export function cancelManualImport() {
     controller?.abort()
@@ -44,7 +50,7 @@ export async function startManualImport(files: File[]) {
             if (current.signal.aborted) return
             const file = sources[i]
             sources[i] = undefined
-            if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || !file.size || file.size > 20 * 1024 * 1024) continue
+            if (!file || imageError(file)) continue
             try {
                 const preview = await createPreview(file)
                 previews[i] = preview
@@ -56,6 +62,8 @@ export async function startManualImport(files: File[]) {
         }
     })()
     try {
+        if (import.meta.env.VITE_SERVER === '1') await (await import('../sync/controller')).beforeRecognition()
+        current.signal.throwIfAborted()
         epoch = (await database.albumState.get('album'))?.datasetEpoch ?? 0
         // 清空成绩后停止旧批次，入库事务还会再次校验代次
         subscription = liveQuery(async () => (await database.albumState.get('album'))?.datasetEpoch ?? 0).subscribe({
@@ -69,8 +77,9 @@ export async function startManualImport(files: File[]) {
             queue[i] = undefined
             job.status = 'running'
             try {
-                if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error(t('ocr.errors.type'))
-                if (!file.size || file.size > 20 * 1024 * 1024) throw new Error(t('ocr.errors.size'))
+                if (!file) throw new Error(t('ocr.errors.type'))
+                const error = imageError(file)
+                if (error) throw new Error(error)
                 if (!recognizer || recognizer.disposed) recognizer = createSharedRecognizer(undefined, { onSlowInference: () => { task.slow = true } })
                 const result = await recognizer.recognize(file, current.signal)
                 file = undefined
@@ -102,7 +111,7 @@ export async function startManualImport(files: File[]) {
         subscription?.unsubscribe()
         await previewTask
         if (epoch !== undefined) await saveRecognition('manual', jobs, previews, t('ocr.errors.canceled'), { datasetEpoch: epoch }).catch(() => {})
-        for (const job of jobs) if (job.status === 'queued' || job.status === 'running') Object.assign(job, { status: 'skipped', error: failure ?? t('ocr.errors.canceled') })
+        for (const job of jobs) if (!isSettled(job)) Object.assign(job, { status: 'skipped', error: failure ?? t('ocr.errors.canceled') })
         queue.fill(undefined)
         sources.fill(undefined)
         pending = []

@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AnimatedProgress from '../common/AnimatedProgress.vue'
 import AnimatedSuccess from '../common/AnimatedSuccess.vue'
-import type { ImportJob } from '../../core/ocr/models'
+import { isSettled, type ImportJob } from '../../core/ocr/models'
 const props = defineProps<{
     jobs: ImportJob[]
     importing: boolean
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ dismissHint: [] }>()
 const { t } = useI18n()
-const completed = computed(() => props.jobs.filter((job) => !['queued', 'running'].includes(job.status)).length)
+const completed = computed(() => props.jobs.filter(isSettled).length)
 const failures = computed(() => props.jobs.filter((job) => job.status === 'failed').length)
 const hasErrors = computed(() => !props.importing && failures.value > 0)
 const picked = ref<number>()

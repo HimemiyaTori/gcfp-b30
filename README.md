@@ -14,7 +14,7 @@ Groove Archive is a score manager for Groove Coaster: Future Performers on Ninte
 | 部署         | 地址                                     | 说明                                                                                                 |
 | ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | GitHub Pages | https://himemiyatori.github.io/gcfp-b30/ | 纯本地版：成绩只存在当前浏览器，不绑定账号                                                           |
-| Cloudflare   | https://sakuya39.me/                     | 完整版：多了 Nintendo 账号绑定、自动从 Switch 相册拉取截图识别录入；账号系统（跨设备同步）正在开发中 |
+| Cloudflare   | https://sakuya39.me/                     | 完整版：多了 Nintendo 账号绑定、自动从 Switch 相册拉取截图识别录入；支持配置站内账号与跨设备同步 |
 
 ## 功能
 
@@ -25,8 +25,8 @@ Groove Archive is a score manager for Groove Coaster: Future Performers on Ninte
 - **曲库查询**：按曲名、歌手、别名搜索，按模式、难度和分类筛选
 - **多语言**：简体中文、繁體中文、日本語、English 均已支持
 - **Nintendo 相册同步（仅 sakuya39.me）**：绑定 Nintendo 账号后，从 Switch 相册自动拉取截图识别录入
-- **账号系统（仅 sakuya39.me，开发中）**：跨设备同步成绩，尚未开放
-- **本地存储**：成绩保存在当前浏览器（IndexedDB），无需注册账号；清除站点数据会删除成绩
+- **账号系统（服务端版）**：登录后跨设备同步成绩历史，Rating 和趋势由本机计算
+- **本地存储**：成绩保存在当前浏览器（IndexedDB），无需注册账号；清除站点数据会删除本机数据和未上传的修改
 
 ## 曲库
 
@@ -55,10 +55,11 @@ yarn test
 yarn build
 ```
 
-技术栈：Vue 3 + TypeScript + Vite，Dexie（IndexedDB）、Pinia、UnoCSS；服务端为 Cloudflare Workers，账号系统（跨设备同步）正在开发中，使用 Workers + D1。Nintendo 相册绑定配置见 [使用与开发手册](docs/usage.md)。
+技术栈：Vue 3 + TypeScript + Vite，Dexie（IndexedDB）、Pinia、UnoCSS；服务端为 Cloudflare Workers，支持配置站内账号与跨设备同步，使用 Workers + D1。Nintendo 相册绑定配置见 [使用与开发手册](docs/usage.md)。
 
 ## 文档
 
+- [账号系统配置](docs/账号系统配置.md)，部署前需应用 D1 迁移
 - [使用与开发手册](docs/usage.md)：运行、功能细节、曲库维护、验证、Excel、历史趋势、Nintendo 相册配置
 - [一期设计与验收归档](docs/FP_B30_一期设计文档.md)
 - [二期设计文档](docs/FP_B30_二期设计文档.md)

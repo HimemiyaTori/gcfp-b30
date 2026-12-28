@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from './components/app/AppHeader.vue'
 import AppNavigation from './components/app/AppNavigation.vue'
@@ -25,16 +25,26 @@ import B30Page from './pages/B30Page.vue'
 import HomePage from './pages/HomePage.vue'
 import ScoresPage from './pages/ScoresPage.vue'
 import SettingsPage from './pages/SettingsPage.vue'
-import type { AlbumState } from './db/albumModels'
+import type { AccountProfile } from './db/accountContext'
 import type { RecognitionSource } from './db/models'
 import { useRecognitionStore } from './stores/recognition'
 const recognition = useRecognitionStore()
-const nintendoAccount = shallowRef<{ state: AlbumState }>()
-const NintendoAccount = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/album/NintendoAccount.vue')) : undefined
+const account = shallowRef<{ user?: AccountProfile }>()
+const SiteAccount = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/account/SiteAccount.vue')) : undefined
+const SyncChoice = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/account/SyncChoice.vue')) : undefined
 const AlbumSync = import.meta.env.VITE_SERVER === '1' ? defineAsyncComponent(() => import('./components/album/AlbumSync.vue')) : undefined
-if (import.meta.env.VITE_SERVER === '1') void import('./core/album/controller').then(module => {
-    nintendoAccount.value = module.album
-    module.initializeAlbum()
+if (import.meta.env.VITE_SERVER === '1') void import('./core/account/controller').then(async module => {
+    account.value = module.siteAccount
+    await module.initializeAccount()
+    const { startSync, sync } = await import('./core/sync/controller')
+    watch(() => sync.error, code => {
+        if (code === 'client_update_required') notify(t('siteAccount.errors.client_update_required'))
+        if (code === 'chart_exists') notify(t('errors.chartExists'))
+        if (code === 'binding_changed') notify(t('album.stale'))
+    })
+    startSync()
+    const album = await import('./core/album/controller')
+    album.initializeAlbum()
 })
 const { t } = useI18n()
 const page = ref(pageFromHash())
@@ -58,6 +68,7 @@ const selectedRating = computed(
     () => modeRatings.value.find((summary) => summary.mode === b30Mode.value)!,
 )
 const scoreFilters = ref(createScoreFilters())
+const showAllCharts = ref(false)
 const b30Filters = ref(createScoreFilters())
 const editor = ref<InstanceType<typeof ScoreEditorDialog>>()
 const ocr = ref<InstanceType<typeof OcrImportDialog>>()
@@ -107,7 +118,7 @@ function rememberClick(event: MouseEvent) {
 }
 function setDialogOrigin(event: Event) {
     const dialog = event.target
-    if (!(dialog instanceof HTMLDialogElement) || dialog.open || dialog.classList.contains('song-dialog')) return
+    if (!(dialog instanceof HTMLDialogElement) || dialog.open || dialog.classList.contains('song-morph')) return
     const click = lastClick
     lastClick = undefined
     const focus = document.activeElement
@@ -127,7 +138,7 @@ async function navigateFromHash() {
 
     // 只让标题和顶层区块依次入场，避免长列表逐行播放
     const mobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches
-    const blocks = Array.from(content.value.children)
+    const blocks = Array.from(content.value.children).filter(block => !(block instanceof HTMLDialogElement))
     blocks.forEach((block, index) => {
         const offset = index === 0 ? 6 : mobile ? 10 : 16
         block.animate(
@@ -144,14 +155,20 @@ async function navigateFromHash() {
         )
     })
 }
-onMounted(() => window.addEventListener('hashchange', navigateFromHash))
-onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
+onMounted(() => {
+    window.addEventListener('hashchange', navigateFromHash)
+    // 原生捕获只记录动画起点，避免 Vue 按时间戳跳过同一毫秒内绑定的按钮事件
+    window.addEventListener('click', rememberClick, true)
+})
+onUnmounted(() => {
+    window.removeEventListener('hashchange', navigateFromHash)
+    window.removeEventListener('click', rememberClick, true)
+})
 </script>
 
 <template>
     <div
         :class="['app-shell', { 'sidebar-collapsed': sidebarCollapsed }]"
-        @click.capture="rememberClick"
         @beforetoggle.capture="setDialogOrigin"
     >
         <AppNavigation
@@ -160,7 +177,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
             :count="scores.length"
         />
         <div class="workspace">
-            <AppHeader :account="nintendoAccount?.state" />
+            <AppHeader :account="account?.user" />
             <main ref="content">
                 <div class="page-heading between">
                     <div>
@@ -217,6 +234,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
                     v-if="page === 'scores'"
                     :scores="scores"
                     v-model:filters="scoreFilters"
+                    v-model:show-all="showAllCharts"
                     @edit="editor?.open($event)"
                     @add="editor?.openChart($event)"
                     @song="songDetails?.open($event)"
@@ -240,8 +258,8 @@ onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
                     @export="excel?.download(false)"
                     @template="excel?.download(true)"
                 >
-                    <template v-if="NintendoAccount" #account>
-                        <component :is="NintendoAccount" @notify="notify" @view="albumSync?.open()" />
+                    <template v-if="SiteAccount" #account>
+                        <component :is="SiteAccount" @notify="notify" @view="albumSync?.open()" />
                     </template>
                 </SettingsPage>
                 <p v-if="databaseLoading" role="status">
@@ -280,6 +298,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigateFromHash))
             :can-write="canWrite"
             @notify="notify"
         />
+        <component :is="SyncChoice" v-if="SyncChoice" />
         <ClearScoresDialog
             ref="clearDialog"
             :can-write="canWrite"

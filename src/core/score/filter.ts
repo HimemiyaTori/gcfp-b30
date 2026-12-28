@@ -1,9 +1,7 @@
 import type { ScoreRow } from '../../db/models'
 import type { SongCategory } from '../../data/categories'
 import { searchSongs } from '../search/songSearch'
-
-const defaultLevelMin = 1
-const defaultLevelMax = 14.5
+import { parseLevel } from '../song/songService'
 
 export interface ScoreFiltersState {
     query: string
@@ -23,24 +21,22 @@ export function sanitizeLevelInput(value: string) {
     if (!digits) return ''
     return plus ? `${digits}+` : digits
 }
-function levelValue(level: string) {
-    return Number(level.replace('+', '')) + (level.endsWith('+') ? .5 : 0)
-}
-function levelBound(input: string, fallback: number) {
-    return /^\d{1,2}\+?$/.test(input) ? levelValue(input) : fallback
-}
 export function hasScoreFilters(filters: ScoreFiltersState) {
-    const min = levelBound(filters.levelMin, defaultLevelMin)
-    const max = levelBound(filters.levelMax, defaultLevelMax)
-    return Boolean(filters.query.trim()) || filters.category !== 'ALL' || filters.mode !== 'ALL' || filters.difficulty !== 'ALL' || min !== defaultLevelMin || max !== defaultLevelMax
+    return Boolean(filters.query.trim() || filters.levelMin || filters.levelMax)
+        || filters.category !== 'ALL' || filters.mode !== 'ALL' || filters.difficulty !== 'ALL'
 }
 export function filterScores<T extends Pick<ScoreRow, 'songId' | 'category' | 'mode' | 'difficulty' | 'level'>>(items: readonly T[], filters: ScoreFiltersState) {
-    const matches = new Set(searchSongs(filters.query).map(song => song.id))
-    const min = levelBound(filters.levelMin, defaultLevelMin)
-    const max = levelBound(filters.levelMax, defaultLevelMax)
-    return items.filter(score => matches.has(score.songId)
-        && (filters.category === 'ALL' || score.category === filters.category)
-        && (filters.mode === 'ALL' || score.mode === filters.mode)
-        && (filters.difficulty === 'ALL' || score.difficulty === filters.difficulty)
-        && levelValue(score.level) >= min && levelValue(score.level) <= max)
+    if (!hasScoreFilters(filters)) return items
+    const { category, mode, difficulty, query, levelMin, levelMax } = filters
+    const matches = query.trim() ? new Set(searchSongs(query).map(song => song.id)) : undefined
+    const min = levelMin ? parseLevel(levelMin) : -Infinity
+    const max = levelMax ? parseLevel(levelMax) : Infinity
+    return items.filter(score => {
+        if (matches && !matches.has(score.songId)) return false
+        if (category !== 'ALL' && score.category !== category) return false
+        if (mode !== 'ALL' && score.mode !== mode) return false
+        if (difficulty !== 'ALL' && score.difficulty !== difficulty) return false
+        const level = parseLevel(score.level)
+        return level >= min && level <= max
+    })
 }

@@ -1,3 +1,4 @@
+import { identity } from '../../../shared/history'
 import type { ScoreAchievements, ScoreRecord } from '../../db/models'
 import { songService } from '../song/songService'
 import { normalizeAchievements, validateAchievements, validateScore } from './validation'
@@ -18,7 +19,7 @@ export function validateImportedScore(value: ImportedScore): ImportedScore {
 }
 export function scoreIdentity(value: ImportedScore) {
     const flags = normalizeAchievements(value)
-    return JSON.stringify([value.chartId, value.score, flags.maxChain ?? null, flags.fc, flags.ap])
+    return identity({ ...value, ...flags })
 }
 export function selectExcelScores(incoming: ImportedScore[]) {
     const selected = new Map<string, ImportedScore>()

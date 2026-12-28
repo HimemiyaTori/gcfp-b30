@@ -8,3 +8,7 @@ export interface ImportJob {
     error: string
     preview?: string
 }
+
+export function isSettled(job: ImportJob) {
+    return job.status !== 'queued' && job.status !== 'running'
+}

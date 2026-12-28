@@ -3,7 +3,6 @@ import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
 import {
     DESKTOP_MEDIA_QUERY,
-    MOBILE_BREAKPOINT_PX,
     MOBILE_MEDIA_QUERY,
 } from './src/breakpoints'
 

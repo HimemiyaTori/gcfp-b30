@@ -3,6 +3,7 @@ import { Check, ChevronDown, X } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SongCover from '../SongCover.vue'
+import { isBackdropClick } from '../common/motion'
 import { songLanguage } from '../../composables/useSettings'
 import type { ScoreRow } from '../../db/models'
 import { scoreRepository } from '../../db/scoreRepository'
@@ -47,6 +48,12 @@ const filteredSongs = computed(() =>
         getSongDisplay(song, songLanguage.value),
     ),
 )
+function selectFirstMatch(event: KeyboardEvent) {
+    if (event.isComposing) return
+    event.preventDefault()
+    const first = filteredSongs.value[0]
+    if (first && songQuery.value.trim()) selectSong(first.id)
+}
 const currentSong = computed(() =>
     getSongDisplay(
         songService.getSong(selectedSong.value)!,
@@ -179,18 +186,21 @@ defineExpose({ open, openChart })
     <dialog
         ref="dialog"
         class="editor-dialog"
-        @click="$event.target === dialog && dialog?.close()"
+        aria-labelledby="score-editor-title"
+        @click.self="!pending && isBackdropClick($event) && dialog?.close()"
+        @cancel="pending && $event.preventDefault()"
     >
         <form @submit.prevent="saveScore">
             <div class="between">
                 <div>
                     <div class="eyebrow">SCORE PREVIEW</div>
-                    <h2>{{ editing ? t('table.edit') : t('editor.addTitle') }}</h2>
+                    <h2 id="score-editor-title">{{ editing ? t('table.edit') : t('editor.addTitle') }}</h2>
                 </div>
                 <button
                     type="button"
                     class="icon-button"
                     :aria-label="t('editor.close')"
+                    :disabled="pending"
                     @click="dialog?.close()"
                 >
                     <X :size="20" />
@@ -240,6 +250,7 @@ defineExpose({ open, openChart })
                             ref="songSearchInput"
                             v-model="songQuery"
                             type="search"
+                            @keydown.enter="selectFirstMatch"
                             :placeholder="t('editor.searchPlaceholder')"
                     /></label>
                     <div class="song-options" :aria-label="t('editor.searchResults')">
@@ -378,6 +389,7 @@ defineExpose({ open, openChart })
                 <button
                     type="button"
                     class="button secondary"
+                    :disabled="pending"
                     @click="dialog?.close()"
                 >
                     {{ t('common.cancel') }}</button

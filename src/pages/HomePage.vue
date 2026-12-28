@@ -33,6 +33,7 @@ const grain = defineModel<RatingGrain>('grain', { required: true })
 const b30Mode = defineModel<RatingMode>('mode', { required: true })
 const emit = defineEmits<{ upload: [files: File[]]; song: [selection: SongSelection]; viewLast: []; viewTask: [source: RecognitionSource] }>()
 const { t, locale } = useI18n()
+const serverBuild = import.meta.env.VITE_SERVER === '1'
 const fileInput = ref<HTMLInputElement>()
 const dragging = ref(false)
 const { rows, sort, toggleSort, page, pagination, error, loading, reload } = useScoreHistory()
@@ -192,7 +193,7 @@ function drop(event: DragEvent) {
             </label>
             <div class="import-foot between">
                 <span class="row gap-2"
-                    ><ShieldCheck :size="14" /> {{ t('home.localOnly') }}</span
+                    ><ShieldCheck :size="14" /> {{ t(serverBuild ? 'scoreSync.note' : 'home.localOnly') }}</span
                 >
                 <button
                     v-if="lastRun && !recognition.activeSource"

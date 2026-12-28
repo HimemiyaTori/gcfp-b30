@@ -28,7 +28,7 @@ const records = [
         score: 1040000,
         fc: true,
         ap: true,
-        maxChain: 2000,
+        maxChain: song.charts[1].combo ?? 2000,
         rating: 0,
         source: 'manual',
         updatedAt: 4000,
@@ -43,7 +43,7 @@ const expectedInputMessages = {
 function checkDownloadedInputs(sheet, messages) {
     for (const address of ['D2', 'D3'])
         assert.equal(sheet.getCell(address).alignment.horizontal, 'center')
-    const maxChain = sheet.name === 'ADVANCED' ? 160 : 2000
+    const maxChain = song.charts.find(chart => chart.id === sheet.getCell('L2').value).combo ?? 2000
     assert.deepEqual(sheet.getCell('J2').dataValidation.formulae, [0, maxChain])
     for (const [address, title, body] of [
         ['E2', messages[0], messages[1]],
@@ -95,6 +95,10 @@ try {
     assert.deepEqual(read(templateData).SheetNames, ['BASIC', 'ADVANCED'])
     const templateBook = new ExcelJS.Workbook()
     await templateBook.xlsx.load(templateData)
+    const advanced = templateBook.getWorksheet('ADVANCED')
+    const level15 = advanced.getColumn('L').values.indexOf('135-advanced-master')
+    assert.ok(level15 > 1)
+    assert.deepEqual(advanced.getCell('J' + level15).dataValidation.formulae, [0, 2000])
     for (const sheet of templateBook.worksheets) {
         assert.deepEqual(sheet.getRow(1).values.slice(1), ['曲绘', '曲名', '难度', '等级', '分数', '评级', 'Rating', 'FC', 'AP', 'Max Chain', '更新时间', '谱面 ID', '曲目 ID'])
         assert.equal(sheet.getCell('H2').value, null)
@@ -177,9 +181,10 @@ try {
     assert.equal(await count(), 0)
     await dialog.getByRole('button', { name: '取消', exact: true }).click()
     const invalidChainBook = createScoreWorkbook(records)
-    invalidChainBook.getWorksheet('BASIC').getCell('J2').value = 2001
+    const limit = song.charts[0].combo ?? 2000
+    invalidChainBook.getWorksheet('BASIC').getCell('J2').value = limit + 1
     await upload(invalidChainBook)
-    assert.match(await dialog.textContent(), /Max Chain 必须为 0～2000 的整数/)
+    assert.ok((await dialog.textContent()).includes(`Max Chain 必须为 0～${limit} 的整数`))
     assert.ok(await dialog.getByRole('button', { name: '确认导入' }).isDisabled())
     assert.equal(await count(), 0)
     await dialog.getByRole('button', { name: '取消', exact: true }).click()
@@ -238,7 +243,7 @@ try {
     assert.equal(actual.find((r) => r.score === 1040000).updatedAt, 4000)
     assert.equal(actual.find((r) => r.score === 1040000).fc, true)
     assert.equal(actual.find((r) => r.score === 1040000).ap, true)
-    assert.equal(actual.find((r) => r.score === 1040000).maxChain, 2000)
+    assert.equal(actual.find((r) => r.score === 1040000).maxChain, records[1].maxChain)
     await restored.close()
 
     // 中文主流程已验收模板与导出，其他语言各下载一份成绩文件
@@ -383,6 +388,7 @@ try {
         .getByText('预计录入 0 条 · 最佳新增 0 条 · 变化 0 条 · 重复跳过 1 条 · 候选忽略 0 条', { exact: true })
         .waitFor()
     await dialog.getByRole('button', { name: '取消', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
     await transfer.dispose()
 
     await homeInput.setInputFiles([

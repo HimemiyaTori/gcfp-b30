@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeftRight, ListMusic } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ScoreFilters from '../components/ScoreFilters.vue'
 import ScoreTable, { type SongSelection } from '../components/ScoreTable.vue'
@@ -11,7 +11,7 @@ import { filterScores, hasScoreFilters, type ScoreFiltersState } from '../core/s
 import type { ScoreRow } from '../db/models'
 const { t } = useI18n()
 const filters = defineModel<ScoreFiltersState>('filters', { required: true })
-const showAll = ref(false)
+const showAll = defineModel<boolean>('showAll', { required: true })
 const hasFilters = computed(() => hasScoreFilters(filters.value))
 const props = defineProps<{ scores: ScoreRow[] }>()
 const emit = defineEmits<{ edit: [score: ScoreRow]; add: [chart: UnplayedChartRow]; song: [selection: SongSelection] }>()
@@ -30,6 +30,7 @@ const countLabel = computed(() => {
     return `${base} · ${t('count.played', { count: hasFilters.value ? playedInView.value : props.scores.length })}`
 })
 const { rows, sort, toggleSort, page, pagination } = useScoreTable(filtered, { sortKey: 'updatedAt', pageSize: 30 })
+watch([filters, showAll], () => { page.value = 1 }, { deep: true })
 </script>
 
 <template>
@@ -69,8 +70,8 @@ const { rows, sort, toggleSort, page, pagination } = useScoreTable(filtered, { s
             :pagination="pagination"
             row-key="chartId"
             editable
-            :empty-title="showAll ? t('scores.noCharts') : t('table.empty')"
-            :empty-description="showAll ? t('scores.noChartsHint') : t('table.emptyHint')"
+            :empty-title="hasFilters ? t('scores.noCharts') : undefined"
+            :empty-description="hasFilters ? t('scores.noChartsHint') : undefined"
             @sort="toggleSort"
             @page="page = $event"
             @edit="emit('edit', $event)"

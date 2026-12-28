@@ -3,10 +3,10 @@ import { Check, ClipboardPaste, Cloud, ExternalLink, Images, KeyRound, LoaderCir
 import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AnimatedSuccess from '../common/AnimatedSuccess.vue'
-import { motionTiming } from '../common/motion'
+import { afterDialogExit, motionTiming } from '../common/motion'
 import { album, beginBinding, finishBinding, refreshBinding } from '../../core/album/controller'
 import { errorMessage } from '../../i18n'
-const emit = defineEmits<{ bound: [] }>()
+const emit = defineEmits<{ bound: []; closed: [bound: boolean] }>()
 const { t } = useI18n()
 const dialog = ref<HTMLDialogElement>()
 const step = ref<'notice' | 'login' | 'success'>('notice')
@@ -25,7 +25,7 @@ const notices = [
 ] as const
 const linkValid = computed(() => /^npf[0-9a-z]+:\/\/auth\b/i.test(callback.value.trim()))
 let timer: ReturnType<typeof setTimeout> | undefined
-function open() {
+function open(reauthorize = false) {
     clearTimeout(timer)
     step.value = 'notice'
     agreed.value = false
@@ -36,7 +36,7 @@ function open() {
     // 进入绑定流程时查询一次服务状态，并恢复丢失的已绑定标记
     void refreshBinding()
         .then((binding) => {
-            if (binding.status === 'active' && step.value === 'notice') close()
+            if (!reauthorize && binding.status === 'active' && step.value === 'notice') close()
         })
         .catch(() => {})
 }
@@ -45,8 +45,12 @@ function close() {
     dialog.value?.close()
 }
 function closed() {
-    callback.value = ''
-    if (step.value !== 'success') return
+    if (dialog.value?.open) return
+    clearTimeout(timer)
+    void afterDialogExit(dialog.value, () => { callback.value = '' })
+    const bound = step.value === 'success'
+    emit('closed', bound)
+    if (!bound) return
     emit('bound')
 }
 async function prepare() {
@@ -82,7 +86,7 @@ async function complete() {
         callback.value = ''
         nickname.value = binding.nickname || t('account.nintendo')
         step.value = 'success'
-        timer = setTimeout(close, motionTiming.successHold * 2 + motionTiming.successCircle + motionTiming.successCheck)
+        timer = setTimeout(close, motionTiming.successCircle + motionTiming.successCheck + motionTiming.successHold)
     } catch (cause) {
         error.value = errorMessage(cause)
     } finally {
@@ -106,7 +110,6 @@ defineExpose({ open })
             <h2 id="bind-title">{{ t('bind.success') }}</h2>
             <p>{{ nickname }}</p>
             <small>{{ t('bind.successNote') }}</small>
-            <button class="button primary bind-done" @click="close">{{ t('bind.done') }}</button>
         </div>
         <template v-else>
             <div class="eyebrow">NINTENDO ACCOUNT</div>
@@ -410,9 +413,6 @@ defineExpose({ open })
 }
 .bind-safety svg {
     margin-top: 3px;
-}
-.bind-done {
-    margin-top: 10px;
 }
 @media (--mobile) {
     .bind-dialog .dialog-actions {

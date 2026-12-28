@@ -1,3 +1,4 @@
+import { mockHistory } from './mock-history.mjs'
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -22,6 +23,7 @@ const navigate = async (page, hash) => {
 
 try {
     const context = await browser.newContext({ locale: 'zh-CN', viewport: { width: 1280, height: 960 } })
+    await context.addInitScript(() => localStorage.setItem('groove-account-profile', JSON.stringify({ id: 'recognition-site-user', email: 'recognition@example.test', nickname: '' })))
     let releaseModel, releaseImage
     const modelGate = new Promise(resolve => { releaseModel = resolve })
     const imageGate = new Promise(resolve => { releaseImage = resolve })
@@ -31,8 +33,13 @@ try {
         await modelGate
         await route.continue().catch(() => {})
     })
+    const syncResponse = mockHistory()
     await context.route('**/api/**', async route => {
+        const response = syncResponse(route.request())
+        if (response) return route.fulfill({ json: response })
         const path = new URL(route.request().url()).pathname
+        if (path === '/api/account') return route.fulfill({ json: { user: { id: 'recognition-site-user', email: 'recognition@example.test', nickname: '' } } })
+        if (path === '/api/nintendo/binding') return route.fulfill({ json: { configured: true, status: 'active', accountId: 'parallel-user', bindingId: 'parallel-binding', nickname: '并行测试玩家', generation: 1, lastCheckedAt: Date.now() } })
         if (path === '/api/album/content') {
             if (imageBlocked) await imageGate
             if (pendingContent) await pendingContent
@@ -52,11 +59,6 @@ try {
     await page.goto(origin)
     await page.getByRole('heading', { name: '录入新成绩' }).waitFor()
     await page.waitForFunction(() => !document.body.textContent.includes('正在加载本地成绩'))
-    await page.evaluate(async () => {
-        const { database } = await import('/src/db/database.ts')
-        const { initialAlbumState } = await import('/src/db/albumModels.ts')
-        await database.albumState.put({ ...initialAlbumState(), accountId: 'parallel-user', bindingId: 'parallel-binding', nickname: '并行测试玩家', bindingGeneration: 1 })
-    })
     try {
         // 真实模型资源延迟时，首页任务仍可后台显示、切页和重新打开
         await page.getByLabel('选择成绩截图或 Excel', { exact: true }).setInputFiles(images.slice(0, 2))

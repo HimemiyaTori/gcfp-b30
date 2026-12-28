@@ -2,15 +2,8 @@ import type { ScoreAchievements } from '../../db/models'
 import type { Chart } from '../song/models'
 import { t } from '../../i18n'
 
-export const MAX_SCORE = 1050000
-export const DEFAULT_MAX_CHAIN = 2000
-export function getMaxChainLimit(chart?: Pick<Chart, 'combo'>) {
-    const combo = chart?.combo
-    return Number.isSafeInteger(combo) && combo! >= 0 ? combo! : DEFAULT_MAX_CHAIN
-}
-export function isValidScore(score: unknown): score is number {
-    return typeof score === 'number' && Number.isInteger(score) && score >= 0 && score <= MAX_SCORE
-}
+import { isValidScore, getMaxChainLimit } from '../../../shared/history'
+export { MAX_SCORE, DEFAULT_MAX_CHAIN, isValidScore, getMaxChainLimit } from '../../../shared/history'
 
 export function normalizeAchievements(
     value: ScoreAchievements,
