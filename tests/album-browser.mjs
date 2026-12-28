@@ -1,23 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-const { songLibraryVersion: libraryVersion } = JSON.parse(await readFile(new URL('../src/data/metadata.json',import.meta.url),'utf8'))
-function mockHistory() {
-    let rows = [], datasetEpoch = 0
-    return request => {
-        const path = new URL(request.url()).pathname
-        if (path === '/api/sync/history') return { datasetEpoch, resetGuard:'empty', rows, count:rows.length, libraryVersion }
-        if (path === '/api/history/reset') {
-            rows = []
-            return { datasetEpoch:++datasetEpoch }
-        }
-        if (path === '/api/sync/mutations') return { results:request.postDataJSON().operations.map(({row,mutationId}) => {
-            rows.push(row)
-            return { status:'applied', row,mutationId }
-        }) }
-        if (path === '/api/album/seen') return { mediaIds:[] }
-    }
-}
+import { mockHistory } from './mock-history.mjs'
 const origin = process.env.ALBUM_URL || 'http://127.0.0.1:5175'
 const sample = (path) =>
     readFile(new URL(`./score images/${path}`, import.meta.url))

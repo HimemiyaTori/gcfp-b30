@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isSettled } from '../../core/ocr/models'
 import { CheckCircle2, LoaderCircle, X } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -9,7 +10,7 @@ import type { RecognitionTask } from '../../stores/recognition'
 const props = defineProps<{ source: RecognitionSource; task: RecognitionTask; hidden: boolean; summary: string }>()
 const emit = defineEmits<{ open: []; dismiss: [] }>()
 const { t } = useI18n()
-const done = computed(() => props.task.jobs.filter(job => !['queued', 'running'].includes(job.status)).length)
+const done = computed(() => props.task.jobs.filter(isSettled).length)
 const importing = computed(() => props.task.busy && props.task.phase === 'importing')
 </script>
 

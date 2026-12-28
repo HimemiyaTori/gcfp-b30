@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isSettled } from '../../core/ocr/models'
 import { Check, CircleAlert, Gamepad2, History, Info, LoaderCircle, RefreshCw } from 'lucide-vue-next'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -25,7 +26,7 @@ const bound = computed(() => !!album.state.accountId)
 const name = computed(() => album.state.nickname || t('account.nintendo'))
 const initial = computed(() => Array.from(name.value)[0]?.toUpperCase() ?? 'N')
 const cooldown = computed(() => Math.max(0, Math.ceil((album.state.nextAllowedAt - now.value) / 1000)))
-const done = computed(() => task.jobs.filter((job) => !['queued', 'running'].includes(job.status)).length)
+const done = computed(() => task.jobs.filter(isSettled).length)
 const lastRun = useRecognitionSummary('album')
 const failures = computed(() => album.retryableItems)
 const format = (time?: number | null) =>

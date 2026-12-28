@@ -11,7 +11,7 @@ import { createSharedRecognizer } from '../ocr/shared'
 import { credentialLock, download, request, type AlbumMedia, type Binding, type MediaResponse } from './api'
 import { AlbumError, DomainError } from '../errors'
 import { currentLanguage, errorMessage, t } from '../../i18n'
-import type { ImportJob } from '../ocr/models'
+import { isSettled, type ImportJob } from '../ocr/models'
 import { pinia } from '../../stores'
 import { useRecognitionStore } from '../../stores/recognition'
 import { formatDisplayDateTime } from '../dateTime'
@@ -19,7 +19,6 @@ import { accountContext } from '../../db/accountContext'
 import { refreshAccount, siteAccount } from '../account/controller'
 const recognition = useRecognitionStore(pinia)
 const task = recognition.tasks.album
-const MARKER = `groove-nintendo-bound:${accountContext.userId ?? 'guest'}`
 // 打开网页时距上次更新不足 3 分钟不自动更新，任意两次更新至少间隔 10 秒
 export const AUTO_UPDATE_INTERVAL = 3 * 60000
 export const UPDATE_COOLDOWN = 10000
@@ -40,7 +39,6 @@ let aborter: AbortController | undefined
 let active: AlbumState | undefined
 let canceled = false
 let started = false
-function marker(value: boolean) { try { if (value) localStorage.setItem(MARKER, '1'); else localStorage.removeItem(MARKER) } catch {} }
 async function localBinding(binding: Omit<Binding, 'configured'> & { configured?: boolean }) {
     await database.transaction('rw', database.albumState, database.recognitionRuns, async () => {
         const state = await database.albumState.get('album') ?? initialAlbumState()
@@ -54,7 +52,6 @@ async function localBinding(binding: Omit<Binding, 'configured'> & { configured?
     })
     if (binding.configured !== undefined) album.configured = binding.configured
     if ('legacyAvailable' in binding) album.legacyAvailable = !!binding.legacyAvailable
-    marker(binding.status === 'active')
 }
 function loadBinding(path: string, body?: object) {
     return credentialLock(async () => {
@@ -319,7 +316,7 @@ export async function scan(manual = false) {
         const latest = scanned && await database.albumState.get('album').catch(() => undefined)
         if (latest && latest.datasetEpoch === scanned.datasetEpoch && latest.bindingGeneration === scanned.bindingGeneration)
             await saveRecognition('album', task.jobs, previews, t('album.deferred'), scanned).catch(() => {})
-        for (const job of task.jobs) if (job.status === 'queued' || job.status === 'running') Object.assign(job, { status: 'skipped', error: t('album.deferred') })
+        for (const job of task.jobs) if (!isSettled(job)) Object.assign(job, { status: 'skipped', error: t('album.deferred') })
         recognition.finish('album', { checked, found: task.jobs.length, ...tally, canceled: canceled && controller.signal.aborted, error: failure })
     }
 }
