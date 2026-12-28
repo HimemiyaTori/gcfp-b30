@@ -1,14 +1,6 @@
 # 使用与开发手册
 
-> 本文件收录原 README 中的详细说明（运行、功能细节、曲库维护、验证、模块结构、Excel、历史趋势、Nintendo 相册配置）。README 改为标准结构后，详细内容移至此处，未删改。
-
-# Groove Archive · FP 成绩管理
-
-一期已完成验收，二期已接入 Excel、B30 成绩图、历史成绩与 Rating 趋势、曲库查询及多语言界面。现有曲库为 143 首歌曲、1144 张谱面，保留稳定的曲目和谱面 ID。
-
-本地功能以 [二期设计文档](FP_B30_二期设计文档.md) 为基线，账号与历史同步开发按 [三期设计文档](FP_B30_三期设计文档.md) 推进；共同业务规则和一期验收记录见 [一期设计与验收归档](FP_B30_一期设计文档.md)。
-
-Nintendo 相册方案见 [三期设计文档](FP_B30_三期设计文档.md)。Cloudflare 版通过同源 Worker 绑定 Nintendo 账号、读取相册，前端 OCR 识别后直接录入；用户于 2026-10-17 确认 3A、3B 实际使用正常。首页截图与相册识别统一由 Pinia 管理，支持切页后后台处理、右下角进度提示及重新打开识别弹窗。3C 站内账号和多设备同步已接入 Workers + D1，部署前需按[账号系统配置](账号系统配置.md)应用数据库迁移，同步全部有效成绩历史，当前最佳、Rating、B30 和每日快照／趋势由本机计算，趋势不跨设备同步。普通 `yarn build` 保持纯前端，设置页仍为「偏好设置」。
+[README](../README.md) 介绍两个部署版本及首次同步选项。本文面向本地开发和维护，账号、同步协议和 D1 部署见[账号系统配置](账号系统配置.md)。
 
 ## 运行
 
@@ -17,10 +9,12 @@ Nintendo 相册方案见 [三期设计文档](FP_B30_三期设计文档.md)。Cl
 ```sh
 corepack enable
 yarn install
-yarn dev
+yarn dev:local
 ```
 
-`yarn dev` 先构建服务端版本，再启动本地 Worker，默认地址 http://127.0.0.1:8787 。需要纯前端 Vite 开发服务时运行 `yarn dev:local`，默认地址 http://127.0.0.1:5173 ；已有服务端构建时可用 `yarn dev:server` 启动 Worker。Nintendo 绑定配置见下文。验证命令：
+纯前端开发服务默认监听 http://127.0.0.1:5173 。开发完整版时先按[账号系统配置](账号系统配置.md)准备本地 D1 和环境变量，再运行 `yarn dev` 构建并启动 Worker（默认 http://127.0.0.1:8787）。已有完整版构建时可用 `yarn dev:server` 直接启动 Worker。
+
+验证前端构建和 Excel 读写可运行以下命令。
 
 ```sh
 yarn test
@@ -52,7 +46,9 @@ yarn build
 
 BASIC 谱面的物量构成可由同曲同难度的 ADVANCED 谱面推导：BASIC 与 ADVANCED 节奏相同，ADVANCED 独有的 dual 与左右指定音符在 BASIC 中合并为基础类型，即 BASIC 的 `circle = circle + advCircle + leftRightCircle`、`hold = hold + advHold`、`arrow = arrow + advArrow + leftRightArrow`（等号右侧均为 ADVANCED 字段），`square` 两模式相同。推导结果可作录入校验：四项之和应等于 BASIC 谱面的 `note`。该关系已对其余 128 首共 512 张 BASIC 谱面逐张验证全部成立；外部数据源缺少 BASIC 构成而 ADVANCED 构成完整时，可按此推导补录。`special` 不适用此物量推导：但 EASY／NORMAL 的 BASIC 与 ADVANCED 对应谱面 `special` 值一致。HARD／MASTER 的 BASIC 值常小于 ADVANCED 且差值无规律，缺失时保留 null。
 
-曲库变更须递增 `src/data/metadata.json` 的 songLibraryVersion；Rating 规则变更须递增 ratingRuleVersion。详细写入、搜索与更新规则见一期设计文档第 20 节。本次接入未逐首重新核验社区资料。
+曲库变更须递增 [metadata.json](../src/data/metadata.json) 的 `songLibraryVersion`，Rating 规则变更须递增 `ratingRuleVersion`。前端与 Worker 需使用相同版本。曲目别名维护在 `searchAliases`，改动后用 `yarn test:library` 验收搜索和录入。
+
+Rank 阈值参考 [Groove Coaster Wiki 的 SwitchFP スコアランク](https://www.wikihouse.com/groove/index.php?Groove%20Coaster%A1%CASwitchFP%C8%C7%A1%CB%2F%A5%B2%A1%BC%A5%E0%B3%B5%CD%D7)，对应 [rank.ts](../src/core/rating/rank.ts)。[Groove Rating 规则](https://groovecoaster.link/a/groove-rating)对应 [calculator.ts](../src/core/rating/calculator.ts)。
 
 `yarn dev` / `yarn build` 会先运行 `scripts/prepare-covers.mjs`：按 coverSourceUrl 下载曲绘，用 sharp 生成 128px JPEG 缩略图到 `public/covers/`（不提交），文件名为来源地址哈希，同图多曲只生成一份；已存在的文件跳过，曲库移除的文件自动清理。下载失败只警告，不阻止构建。成绩列表与 Excel 导出共用这批缩略图。
 
@@ -60,7 +56,7 @@ BASIC 谱面的物量构成可由同曲同难度的 ADVANCED 谱面推导：BASI
 
 测试围绕用户操作、真实文件和资源交互；内部计算、解析和状态逻辑通过代码审查检查。`yarn test` 只运行 6 项 XLSX 文件验收，包含模板生成、双模式文件往返、删减及重排模板、错误文件和输入单元格、文件及行列限制，不维护数字、布尔值和日期的解析边界枚举。`yarn build` 执行 Vue／TypeScript 检查及生产构建。
 
-OCR 真实样本验证以 `tests/ocr-samples.json` 的逐张标注为准，默认位于 `tests/score images/{result,select,playing}`，也可设置 `OCR_SAMPLES_DIR` 指向包含这三个子目录的样本目录。启动 `yarn dev:local` 后运行 `yarn test:ocr`（默认系统 Edge）。脚本额外追加首张重复截图，验证不相邻去重。样本数量和成绩预期从清单生成，缺少图片会在启动浏览器前列出缺失文件。模型和本地运行时为较大资源，首次加载可能较慢。实现范围及 ROI 见一期设计文档第 21 节。
+OCR 真实样本验证以 `tests/ocr-samples.json` 的逐张标注为准，默认位于 `tests/score images/{result,select,playing}`，也可设置 `OCR_SAMPLES_DIR` 指向包含这三个子目录的样本目录。启动 `yarn dev:local` 后运行 `yarn test:ocr`（默认系统 Edge）。脚本额外追加首张重复截图，验证不相邻去重。样本数量和成绩预期从清单生成，缺少图片会在启动浏览器前列出缺失文件。模型和本地运行时为较大资源，首次加载可能较慢。识别和结果解析见 [recognizer.ts](../src/core/ocr/recognizer.ts) 与 [parser.ts](../src/core/ocr/parser.ts)。
 
 ## 模块结构
 
@@ -71,13 +67,14 @@ OCR 真实样本验证以 `tests/ocr-samples.json` 的逐张标注为准，默�
 - `src/stores/recognition.ts` 统一管理首页与相册批次、进度和结果；`src/components/recognition/` 共用识别弹窗与右下角提示
 - `src/core/ocr/importer.ts` 运行首页上传任务，`src/core/album/controller.ts` 负责相册下载、去重与恢复，二者共用 `src/core/ocr/shared.ts` 的串行识别引擎
 - `src/core/score/` 提供统一校验与筛选，`src/core/search/songText.ts` 提供共用曲名归一化；特殊别名只维护在曲库的 searchAliases
-- 仓储提供 `addManual(songId, chartId, score, achievements?)` 和 `addOcr(songId, chartId, score, achievements?, signal?, datasetEpoch?)`，前者返回 ID，后者返回 `{ id, skipped }`；后台 OCR 入库时校验数据代次，`edit/list/remove/clear` 保留原职责
+- [成绩仓储](../src/db/scoreRepository.ts)负责历史写入、最佳成绩重建和快照更新，后台 OCR 入库时校验数据代次
+- [账号控制器](../src/core/account/controller.ts)管理登录和会话，[同步控制器](../src/core/sync/controller.ts)负责拉取历史、协调本机数据和提交待同步操作。前后端共享的历史协议见 [shared/history.ts](../shared/history.ts)
 
-Pinia 保存当前页面会话内的识别状态，成绩和相册恢复记录继续由 Dexie／IndexedDB 持久化；服务器后台队列和路由库未引入。数据库 groove-archive-fp-history 当前为 schema 6，历史为成绩事实来源，当前最佳可重建，过去日期的 Rating 快照固定保存。schema 6 将旧快照按本地日期保留每天最后一条，增加唯一 day 索引与 chartId + playedAt 历史索引；schema 5 为相册计数和重试查询增加索引，schema 4 增加 songId + playedAt。历史非时间排序在当前视图内复用匹配数据和排序结果，翻页只截取结果，关闭或切回时间排序时释放。
+[IndexedDB 数据库](../src/db/database.ts) `groove-archive-fp-history` 当前为 schema 8。以 `scoreHistory` 为准重建每张谱面的最佳成绩。版本 7 引入稳定的 `historyKey`、待提交队列 `outbox` 和同步状态 `syncState`。版本 8 将快照唯一索引改为 `[owner+day]`，并为历史增加 `[userId+syncIssue]` 索引。升级旧库时，快照归入最后同步的账号，没有同步记录则归入游客。
 
 启动 `yarn dev:local` 后运行 `yarn test:ui`，验证手动表单、AP 联动 FC、空 Max Chain、更新时间、分页与跨页筛选保留、界面语言切换、浏览器语言匹配、语言偏好刷新后保留、首页空状态及 390px 布局。运行 `yarn test:library` 检查曲目搜索、分页录入、15 级谱面、切页返回和 ADV B30 图片下载。运行 `yarn test:mobile` 检查多语言窄屏列表和操作，运行 `yarn test:excel` 检查真实模板下载、连击上限、上传预览及回传。历史删除和清空集中在 `yarn test:history` 验收。浏览器验收以简体中文为主，语言切换和布局还覆盖繁体中文、日语和英语。`yarn test:ocr` 同时验证重复上传、后台识别与切页后重新打开进度、进行中取消，以及模拟初始化失败和超时后的恢复。服务端构建下的 `yarn test:recognition` 验收两个来源同时运行、各自取消和重新打开、任务期间首页禁用上传并切换详情入口及跨标签页清空拦截。浏览器测试默认使用独立 Edge 上下文；可通过 `OCR_URL` 指定开发服务地址，通过 `OCR_BROWSER` 指定浏览器通道。
 
-验收脚本允许直接准备样本数据和读取实际操作结果；被测的录入、导入、删除和下载通过页面执行。不再维护计算边界、模拟数据库、Worker 数量或生命周期计数等内部验证，也不绑定无明确要求的像素位置和 CSS 实现。B30、头像展示、部署模式和旧数据库迁移的自动化验收已移除。历史验收结果保留在设计文档中，不代表当前测试范围。
+新增验收请遵循 [AGENTS.md](../AGENTS.md)，通过真实页面操作、文件读写和浏览器持久化检查用户可见结果。
 
 Windows 下先完成 `yarn build`，再启动 `yarn dev:local` 执行普通浏览器回归。dev/build 共用 `public/ocr` 资源准备脚本，同时执行可能因文件监听锁定而导致开发服务退出。
 
@@ -118,23 +115,23 @@ Excel 的读取位于 `src/core/excel/reader.ts`，生成位于 `template.ts`，
 
 ## 站内账号与 Nintendo 相册
 
-邮箱密码／验证码登录、可选昵称、自定义头像压缩上传和按账号保存的 Nintendo 绑定已接入。注册先验证邮箱，再设置昵称及密码后正式创建账号；随后进入可跳过的 Nintendo 绑定引导，注册及绑定成功动画播放后自动关闭，登录成功后直接返回页面。站内账号与 Nintendo 绑定集中在同一张卡片，昵称和头像在编辑资料弹窗中修改并保存。Nintendo 绑定需先登录站内账号，同账号在其他设备登录后恢复 NS 绑定及续期缓存。退出仅撤销当前设备会话，解绑影响该账号的所有设备。配置、D1 迁移、账号缓存隔离及验收见 [账号系统配置](账号系统配置.md)。登录后支持成绩历史云端同步，每日趋势仍在设备本地计算和保存。
+站内账号支持密码和邮箱验证码登录。登录后自动同步成绩历史，趋势保存在各设备本机。Nintendo 绑定可选，同一账号换设备后可恢复绑定。退出只撤销当前会话，解绑对该账号的所有设备生效。
 
-下列 Nintendo 协议配置仍适用；运行前另需按上述配置文档完成 D1、认证密钥和发信服务。旧版游客绑定可在登录并同意服务端加密保存后迁入账号。
+下列 Nintendo 协议配置仍适用；运行前另需按[账号系统配置](账号系统配置.md)完成 D1、认证密钥和发信服务。旧版游客绑定可在登录并同意服务端加密保存后迁入账号。
 
 ## Nintendo 协议配置与验收
 
 1. `yarn build:server` 构建包含相册入口的前端，并检查 Worker 类型
-2. 将 `.dev.vars.example` 复制为 `.dev.vars`，把注册页给出的 Client ID 填入 `NXAPI_CLIENT_ID`。支持只有 Client ID 的公开客户端；`NXAPI_CLIENT_SECRET` 可留空或删除，仅服务方实际提供 Secret 的机密客户端才填写。Worker 请求 `ca:gf ca:er ca:dr`，客户端必须获准这些权限；在客户端详情的 Scope 表单中配置，若显示 Requires approval 则按服务方提示申请批准，不使用其他应用的身份
+2. 在已有的 `.dev.vars` 中新增 `NXAPI_CLIENT_ID`，填入注册页给出的 Client ID。支持只有 Client ID 的公开客户端；`NXAPI_CLIENT_SECRET` 可留空或删除，仅服务方实际提供 Secret 的机密客户端才填写。Worker 请求 `ca:gf ca:er ca:dr`，客户端必须获准这些权限；在客户端详情的 Scope 表单中配置，若显示 Requires approval 则按服务方提示申请批准，不使用其他应用的身份
 3. 为 `COOKIE_KEY` 生成随机 32 字节 base64url 密钥，例如 `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`；不要提交或发送该密钥
 4. `wrangler.jsonc` 已配置 GCFP 游戏 ID 和媒体主机；部署时核对 `GCFP_APPLICATION_IDS` 和 `MEDIA_HOSTS`，使用逗号分隔的准确游戏 ID 和 HTTPS 主机名，禁止通配符
-5. `yarn dev:server` 启动本地 Worker，在「账号与设置」先通过邮箱验证码登录，再点击「绑定 Nintendo 账号」，确认须知后按弹窗中的登录、复制链接、回来粘贴三步完成绑定。站内 Cookie 使用 Secure / HttpOnly，正式部署必须 HTTPS；本地使用浏览器认可的 localhost 环境
+5. `yarn dev:server` 启动本地 Worker，在「账号与设置」先登录站内账号，再点击「绑定 Nintendo 账号」，确认须知后按弹窗中的登录、复制链接、回来粘贴三步完成绑定。站内 Cookie 使用 Secure / HttpOnly，正式部署必须 HTTPS；本地使用浏览器认可的 localhost 环境
 
 若本地 `workerd` 出站连接失败，可在 Wrangler 已登录的情况下运行 `yarn wrangler dev --remote --ip 127.0.0.1 --port 8787 --upstream-protocol http`，将 Worker 运行于 Cloudflare 临时预览环境。远程代理会改写 Worker 收到的请求 URL，因此需在 `.dev.vars` 中添加 `APP_ORIGIN="http://127.0.0.1:8787"`，并用该地址打开页面。来源必须精确匹配协议、主机和端口，`localhost` 与 `127.0.0.1` 不能混用。该配置只指定可信来源，不启用跨域访问；正式直连部署可留空，默认仍校验实际请求 URL 的来源。远程模式使用 Cloudflare 上的远程绑定。
 
 原图经 Worker 有界流式中转。Worker 从 NXAPI 的 `/api/znca/config` 获取支持的 Android 版本，结果在内存和边缘缓存中复用 24 小时，过期后在下一次读取相册时刷新。查询失败时优先沿用旧缓存，没有缓存时使用 `NINTENDO_APP_VERSION`（默认 `3.6.0`）。遇到 `406 unsupported_version` 时强制刷新，只有版本发生变化才重新登录 Coral 并重试一次。上游协议变更仍需手动适配。
 
-站内会话为 30 天，活跃访问按天续期；Nintendo 长期凭据及 Coral 缓存加密存入账号绑定，Coral 按上游有效期更新。更换 Nintendo 加密主密钥或密钥版本会要求重新授权。绑定页提供第三方处理说明和源码链接，协议来源见 [worker/NOTICE.md](worker/NOTICE.md)。上线修改版需把源码链接改为实际部署版本。
+站内会话为 30 天，活跃访问按天续期；Nintendo 长期凭据及 Coral 缓存加密存入账号绑定，Coral 按上游有效期更新。更换 Nintendo 加密主密钥或密钥版本会要求重新授权。绑定页提供第三方处理说明和源码链接，协议来源见 [worker/NOTICE.md](../worker/NOTICE.md)。上线修改版需把源码链接改为实际部署版本。
 
 普通 `yarn build` / `yarn dev:local` 默认不启用账号与相册；`yarn build:server` / `yarn dev` 启用服务端能力。GitHub Pages 构建剔除账号和相册前端模块；Cloudflare 游客日常浏览不发 API 请求，主动进入账号区域才查询状态，已登录用户打开网页恢复会话与绑定。显示资料和绑定标记不含凭据。服务器故障不会影响本地成绩与手动导入。
 
@@ -153,4 +150,4 @@ yarn test:recognition
 
 `test:album-worker` 通过真实本地 HTTP 请求验收公开接口，Nintendo 和第三方服务为模拟依赖。`test:album-runtime` 在实际 Workerd 中运行同一套 HTTP 验收，覆盖声明 JSON 类型的加密响应、Base64/Base64url、登录单独加密、令牌失效恢复、限流、原图重定向和下载限制。加密请求的响应必须先解密，不能根据 Content-Type 判断为明文。上游错误会记录固定阶段、HTTP 状态或 Coral 错误码，不记录响应正文和凭据。`test:album` 使用仓库里的真实截图、浏览器 OCR 和 IndexedDB，验收风险确认、绑定教程、手动更新进度弹窗与自动录入、拍摄时间、账号信息、10 秒冷却、3 分钟内重开不更新、超时后打开网页自动更新、清空后不重新录入、失败重试及解除绑定；可通过 `ALBUM_URL` 指定带服务端开关的 Vite 地址。上述结果不代替真实授权、上游重放限制、媒体 ID 和 Cloudflare 出口验证。当前 OCR 样本与逐张预期见 `tests/ocr-samples.json`。
 
-绑定后打开网页时，距上次更新满 3 分钟才自动读取相册，3 分钟内重复打开不更新；设置页「更新成绩」可手动更新，自动与手动更新共用 10 秒冷却，多个标签页共享冷却并只允许一个标签页更新。识别成功的截图直接录入，跳过 MISSION CLEAR、MISSION FAILED、游玩中、非结算页及重复截图；拍摄时间缺失时按录入时间记录。手动与自动更新均通过右下角进度提示查看；点击提示或账号区域的查看入口可打开与首页共用的识别弹窗，关闭弹窗在后台继续。页面切换保留进行中的队列，未完成任务在下次更新时继续。临时下载失败或 OCR 超时下次更新最多自动重试两次，其余失败在设置页显示原因并可手动重试。账号区域显示 Nintendo 昵称、相册中可见的 GCFP 截图数、已录入的相册成绩数和最近更新时间。用户已确认 3A、3B 实际使用正常。
+绑定后打开网页时，距上次更新满 3 分钟才自动读取相册，3 分钟内重复打开不更新；设置页「更新成绩」可手动更新，自动与手动更新共用 10 秒冷却，多个标签页共享冷却并只允许一个标签页更新。识别成功的截图直接录入，跳过 MISSION CLEAR、MISSION FAILED、游玩中、非结算页及重复截图；拍摄时间缺失时按录入时间记录。手动与自动更新均通过右下角进度提示查看；点击提示或账号区域的查看入口可打开与首页共用的识别弹窗，关闭弹窗在后台继续。页面切换保留进行中的队列，未完成任务在下次更新时继续。临时下载失败或 OCR 超时下次更新最多自动重试两次，其余失败在设置页显示原因并可手动重试。账号区域显示 Nintendo 昵称、相册中可见的 GCFP 截图数、已录入的相册成绩数和最近更新时间。

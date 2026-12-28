@@ -1,6 +1,6 @@
 import { isValidScore } from '../score/validation'
 // 来源：Groove Coaster Wiki，SwitchFP / ゲーム概要, スコアランク
-// 核验日期：2026-09-22，完整来源链接记录在一期设计文档第 12.4 节
+// 核验日期：2026-09-22，完整来源链接见 docs/usage.md 的曲库维护章节
 export type ScoreRank =
     | 'E'
     | 'D'
