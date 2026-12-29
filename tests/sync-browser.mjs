@@ -36,7 +36,7 @@ async function legacyDevice() {
             chartProtections: '&chartId',
             recognitionRuns: '&key',
         })
-        const now = Date.now()
+        const now = Date.now() - 2 * 86400000
         await db.scoreHistory.add({
             songId: '1',
             chartId: '1-advanced-master',
@@ -113,8 +113,18 @@ try {
     await login(a)
     await login(b)
     await expectScore(b, 910000)
-    // 补录连击数后，另一台设备能看到新值，成绩时间保持不变
+    // 新设备首次登录后能选到两天前的趋势，空白日期沿用当时的 Rating
     await go(b, 'home')
+    const remoteTrend = b.locator('.rating-trend')
+    await b.locator('.rating-mode-toggle').click()
+    await remoteTrend.getByText('ADVANCED', { exact: true }).waitFor()
+    const today = await remoteTrend.locator('.trend-value').innerText()
+    await remoteTrend.getByRole('img').click({ position: { x: 1, y: 1 } })
+    const [startDate, startRating] = (await remoteTrend.locator('.trend-value').innerText()).split(' · ')
+    assert.notEqual(startDate, today.split(' · ')[0])
+    assert.equal(startRating, today.split(' · ')[1])
+    assert.notEqual(startRating, '0.00 RT')
+    // 补录连击数后，另一台设备能看到新值，成绩时间保持不变
     const played = b.locator('.history-table .score-table time')
     const scoreTime = await played.getAttribute('datetime')
     await save(a, 910000, true, 120)
@@ -151,6 +161,7 @@ try {
     // 隔天切换账号，再切回时应能看到原账号第一天的趋势
     await go(a, 'home')
     const trend = a.locator('.rating-trend')
+    await trend.getByRole('img').click({ position: { x: 1, y: 1 } })
     const firstDay = await trend.locator('.trend-value').innerText()
     await logout(a)
     await save(a, 999999, true)
@@ -178,6 +189,16 @@ try {
     const c = await device()
     await save(c, 980000)
     await login(c, email, '合并')
+    await go(c, 'home')
+    const merged = c.locator('.rating-trend')
+    await c.locator('.rating-mode-toggle').click()
+    await merged.getByText('ADVANCED', { exact: true }).waitFor()
+    const mergedToday = await merged.locator('.trend-value').innerText()
+    // 旧成绩已修正为更高分，合并后今天的低分不能拉低历史最佳
+    const mergedRating = mergedToday.split(' · ')[1]
+    assert.ok(parseFloat(mergedRating) > parseFloat(startRating))
+    await merged.getByRole('img').click({ position: { x: 1, y: 1 } })
+    assert.equal(await merged.locator('.trend-value').innerText(), startDate + ' · ' + mergedRating)
     await sync(b)
     await expectScore(b, 990000)
     await button(b, '歌曲信息').first().click()

@@ -6,7 +6,7 @@ import { songService } from '../core/song/songService'
 import { getChartRating, getTotalRating } from '../core/rating/calculator'
 import { localDay } from '../core/rating/calendar'
 import { database, type ScoreDatabase } from './database'
-import type { ScoreAchievements, ScoreHistory, ScoreRecord } from './models'
+import type { RatingSnapshot, ScoreAchievements, ScoreHistory, ScoreRecord } from './models'
 import Dexie from 'dexie'
 import { t } from '../i18n'
 import { validateScore, validateAchievements, normalizeAchievements } from '../core/score/validation'
@@ -31,6 +31,11 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
     })
     const owner = accountContext.userId ?? ''
     const trend = () => db.ratingSnapshots.where('[owner+day]').between([owner, Dexie.minKey], [owner, Dexie.maxKey])
+    function totals(records: Iterable<ScoreRecord>) {
+        const ratings = { basic: [] as number[], advanced: [] as number[] }
+        for (const record of records) ratings[library.getChart(record.songId, record.chartId).chart.mode].push(record.rating)
+        return { basic: getTotalRating(ratings.basic), advanced: getTotalRating(ratings.advanced) }
+    }
     async function saveDailySnapshot() {
         const state = await db.syncState.get('current')
         // 换号后的首次对齐完成前，成绩表仍属于上一个账号
@@ -43,20 +48,36 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         }
         const records = await db.scores.toArray()
         if (!latest && !records.length) return
-        const ratings = { basic: [] as number[], advanced: [] as number[] }
-        for (const record of records) ratings[library.getChart(record.songId, record.chartId).chart.mode].push(record.rating)
-        const basic = getTotalRating(ratings.basic), advanced = getTotalRating(ratings.advanced)
+        const { basic, advanced } = totals(records)
         if (latest?.basic === basic && latest.advanced === advanced) return
         const recordedAt = Date.now(), day = localDay(recordedAt)
         // 系统日期回退时也不覆盖已经保存的过去日期
         if (latest && day < latest.day) return
         await db.ratingSnapshots.put({ ...(latest?.day === day ? { id: latest.id } : {}), owner, epoch, day, recordedAt, basic, advanced })
     }
-    async function rebuildBest() {
+    async function rebuildBest(backfillEpoch?: number) {
         const history = (await db.scoreHistory.toArray()).sort(chronological)
         const best = new Map<string, ScoreRecord>()
+        const snapshots: RatingSnapshot[] = []
+        const now = Date.now()
+        let day = ''
+        let recordedAt = 0
+        function finishDay() {
+            const { basic, advanced } = totals(best.values())
+            const last = snapshots.at(-1)
+            if (last?.basic === basic && last.advanced === advanced) return
+            snapshots.push({ owner, epoch: backfillEpoch, day, recordedAt, basic, advanced })
+        }
         for (const entry of history) {
             const time = playedAt(entry)
+            if (backfillEpoch !== undefined) {
+                // 在合入下一天的成绩前记录日末最佳，设备时钟偏快的成绩计入今天
+                const timestamp = Math.min(time, now)
+                const nextDay = localDay(timestamp)
+                if (day && nextDay !== day) finishDay()
+                day = nextDay
+                recordedAt = timestamp
+            }
             if (entry.playedAt === undefined) await db.scoreHistory.update(entry.id!, { playedAt: time })
             const value = rating(entry)
             if (entry.rating !== value) await db.scoreHistory.update(entry.id!, { rating: value })
@@ -64,6 +85,11 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         }
         await db.scores.clear()
         await db.scores.bulkPut([...best.values()])
+        if (backfillEpoch !== undefined) {
+            if (day) finishDay()
+            await trend().delete()
+            if (snapshots.length) await db.ratingSnapshots.bulkAdd(snapshots)
+        }
     }
     type AppendedHistory = ScoreHistory & { backdated: boolean }
     async function projectAppended(entries: AppendedHistory[]) {
@@ -127,12 +153,17 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         return { selected, summary }
     }
     return {
-        async reconcile(work: (changed: Set<string>) => Promise<boolean | void>) {
+        async reconcile(work: (changed: Set<string>) => Promise<{ epoch: number; replace: boolean } | void>) {
             await db.transaction('rw', [...tables, db.recognitionRuns], async () => {
                 checkContext()
                 const changed = new Set<string>()
                 const baseline = await work(changed)
                 if (!changed.size && !baseline) return
+                // 首次对齐或解决数据冲突时回填，切回同一代账号时保留本机的历史快照
+                if (baseline && (baseline.replace || (await trend().last())?.epoch !== baseline.epoch)) {
+                    await rebuildBest(baseline.epoch)
+                    return
+                }
                 // 少量改动按谱面重放，批量导入时一次遍历全库
                 if (changed.size > 32) await rebuildBest()
                 else for (const chart of changed) await rebuildChart(chart)

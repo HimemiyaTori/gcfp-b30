@@ -125,7 +125,7 @@ export async function align(snapshot: Snapshot, choice?: Choice) {
                 continue
             await putRemote(row, changedCharts, byKey)
         }
-        return !same || reset
+        if (!same || reset || choice) return { epoch: datasetEpoch, replace: !!choice || reset }
     })
 }
 
