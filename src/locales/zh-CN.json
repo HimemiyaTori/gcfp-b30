@@ -415,7 +415,6 @@
         "apWithoutFc": "AP 成绩必须同时为 FC。",
         "score": "Score 必须为 0～1,050,000 范围内的整数。",
         "time": "时间必须为有效的日期时间。",
-        "chartExists": "该谱面已有成绩，请从成绩列表编辑。",
         "scoreMissing": "成绩已不存在，请刷新列表。",
         "lowerUnconfirmed": "调低成绩需要确认。",
         "chartNotFound": "曲目与谱面不存在或不匹配，请检查曲库版本。"

@@ -65,10 +65,7 @@ async function commit(db: D1Database, owner: AuthSession, m: Mutation): Promise<
                 AND json_extract(payload,'$.importedAt')=json_extract(?15,'$.importedAt')
                 AND json_extract(payload,'$.playedAt')=json_extract(?15,'$.playedAt'))
                 THEN json_object('status','rejected','error','missing_history')
-            WHEN ?13='append_history' AND ?16=0 AND EXISTS(SELECT 1 FROM latest)
-                AND json_extract(?15,'$.source')='manual'
-                THEN json_object('status','rejected','error','chart_exists')
-            WHEN ?13='append_history' AND ?16=0 AND EXISTS(SELECT 1 FROM latest WHERE
+            WHEN ?13='append_history' AND ?16=0 AND json_extract(?15,'$.source')!='manual' AND EXISTS(SELECT 1 FROM latest WHERE
                 json_extract(payload,'$.score','$.fc','$.ap','$.maxChain')=json_extract(?15,'$.score','$.fc','$.ap','$.maxChain'))
                 THEN json_object('status','superseded','row',json((SELECT payload FROM latest)))
             ELSE json_object('status','applied','row',json(?15)) END

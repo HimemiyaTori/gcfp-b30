@@ -415,7 +415,6 @@
         "apWithoutFc": "An AP score must also be an FC.",
         "score": "Score must be a whole number from 0 to 1,050,000.",
         "time": "The time must be a valid date and time.",
-        "chartExists": "This chart already has a score. Edit it from the score list.",
         "scoreMissing": "This score no longer exists. Please refresh the list.",
         "lowerUnconfirmed": "Lowering a score requires confirmation.",
         "chartNotFound": "The song or chart doesn't exist or doesn't match. Check the song library version."

@@ -27,7 +27,7 @@ try {
     assert.equal(await page.locator('.avatar-link').count(), 0)
     assert.equal(await page.locator('.stats-grid').count(), 0)
 
-    // 通过真实表单验证新增、锁谱、降分确认及错误后保留输入
+    // 通过真实表单验证新增、锁谱和降分确认
     await go('scores')
     await page.getByRole('button', { name: '手动新增', exact: true }).click()
     const dialog = page.locator('dialog[open]')
@@ -57,12 +57,23 @@ try {
     await dialog.getByRole('checkbox').check()
     await dialog.getByRole('button', { name: '保存成绩', exact: true }).click()
     await saved()
-    await page.getByRole('button', { name: '手动新增', exact: true }).click()
-    await dialog.getByRole('button', { name: '保存成绩', exact: true }).click()
-    await dialog.getByRole('alert').waitFor()
-    assert.match(await dialog.getByRole('alert').textContent(), /已有成绩/)
-    assert.equal(await dialog.getByLabel('Score', { exact: true }).inputValue(), '1040000')
-    await dialog.getByRole('button', { name: '关闭弹窗', exact: true }).click()
+    // 同谱面连续录入相同低分，刷新后两次游玩都保留，最佳分不变
+    for (let i = 0; i < 2; i++) {
+        await page.getByRole('button', { name: '手动新增', exact: true }).click()
+        await dialog.getByLabel('Score', { exact: true }).fill('990000')
+        await dialog.getByRole('button', { name: '保存成绩', exact: true }).click()
+        await saved()
+    }
+    await page.reload()
+    await go('home')
+    const history = page.locator('.history-table tbody tr')
+    await history.nth(2).waitFor()
+    assert.equal(await history.count(), 3)
+    assert.equal(await history.filter({ hasText: /990,?000/ }).count(), 2)
+    await go('scores')
+    await page.getByRole('button', { name: '编辑成绩' }).first().click()
+    assert.equal(await dialog.getByLabel('Score', { exact: true }).inputValue(), '1000000')
+    await page.keyboard.press('Escape')
 
     // 用真实仓储准备多页成绩，验收分页和跨页筛选保留
     await page.evaluate(async () => {

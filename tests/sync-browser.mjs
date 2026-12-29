@@ -208,32 +208,32 @@ try {
     await a.locator('.table-scroll').first().waitFor()
     assert.equal(await button(a, '编辑成绩').count(), 0)
 
-    // 两台设备离线新增同一谱面，后到的高分必须在本机可见且不能覆盖云端
+    // 两台设备分别新增同一谱面，联网后共享最佳成绩
     await a.context().setOffline(true)
     await save(a, 999000)
     await save(b, 920000)
     await sync(b)
     await a.context().setOffline(false)
-    await a.getByText('仅本机', { exact: true }).first().waitFor()
+    await sync(a)
     await a.reload()
     await expectScore(a, 999000)
     await sync(b)
-    await expectScore(b, 920000)
+    await expectScore(b, 999000)
 
     // 用户打开清空弹窗后，另一设备改分，原确认必须失效
     await go(a, 'settings')
-    await a.getByText(/有 1 条成绩因冲突/).waitFor()
     const preview = a.waitForResponse((res) => res.url().endsWith('/api/sync/history') && res.ok())
     await button(a, '清空云端成绩').click()
     await preview
-    await save(b, 930000, true)
+    await save(b, 1000000, true)
     await sync(b)
     await button(a, '确认清空全部成绩').click()
     await a.getByRole('dialog').getByRole('alert').waitFor()
     await button(a.getByRole('dialog'), '取消').click()
-    await expectScore(a, 999000)
+    await sync(a)
+    await expectScore(a, 1000000)
     await sync(b)
-    await expectScore(b, 930000)
+    await expectScore(b, 1000000)
 
     // 云端已提交但回执丢失，另一台设备清空后不能自动复活旧成绩
     await go(b, 'settings')

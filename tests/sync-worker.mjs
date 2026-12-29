@@ -54,24 +54,24 @@ try {
     assert.equal((await post([{ ...append, pad: 'x'.repeat(16384) }])).status, 400)
     assert.equal((await history()).count, 0)
     const first = await Promise.all([send(append), send(second, b)])
-    assert.deepEqual(first.map((item) => item.status).sort(), ['applied', 'rejected'])
-    const winner = first[0].status === 'applied' ? append : second
+    assert.deepEqual(first.map((item) => item.status), ['applied', 'applied'])
+    const original = async () => (await history()).rows.find(item => item.historyKey === row.historyKey)
     const edit = (offset, score) => ({
-        ...winner,
+        ...append,
         mutationId: uuid(),
         action: 'edit_history',
-        row: { ...winner.row, score, updatedAt: now + offset },
+        row: { ...append.row, score, updatedAt: now + offset },
     })
     await Promise.all([send(edit(2, 990000)), send(edit(1, 940000), b)])
     assert.equal((await send(edit(2, 950000))).status, 'superseded')
-    assert.equal((await send(winner)).row.score, 980000)
-    assert.equal((await send({ ...winner, row: { ...winner.row, score: 1 } })).error, 'mutation_conflict')
-    assert.equal((await history()).rows[0].score, 990000)
+    assert.equal((await send(append)).row.score, 980000)
+    assert.equal((await send({ ...append, row: { ...append.row, score: 1 } })).error, 'mutation_conflict')
+    assert.equal((await original()).score, 990000)
     const del = edit(3, 990000)
     del.action = 'delete_history'
     del.row.deletedAt = now + 3
     assert.equal((await send(del)).status, 'applied')
-    assert.equal((await history()).rows[0].deletedAt, now + 3)
+    assert.equal((await original()).deletedAt, now + 3)
     assert.equal((await send(edit(4, 930000), b)).status, 'applied')
     const start = await read(await a.api('/api/nintendo/auth/start', 'POST', { consent: true }))
     const callback =
@@ -83,7 +83,7 @@ try {
     const photo = {
         ...append,
         mutationId: uuid(),
-        row: { ...row, historyKey: uuid(), source: 'nso_ocr' },
+        row: { ...row, historyKey: uuid(), score: 970000, source: 'nso_ocr' },
         media: {
             accountId: binding.accountId,
             mediaId: 'test-photo',
@@ -98,7 +98,7 @@ try {
         .prepare("CREATE TRIGGER fail_photo BEFORE INSERT ON album_items BEGIN SELECT RAISE(ABORT,'simulated'); END")
         .run()
     assert.equal((await post([photo])).status, 502)
-    assert.equal((await history()).count, 1)
+    assert.equal((await history()).count, 2)
     assert.deepEqual((await seen()).mediaIds, [])
     await app.db.prepare('DROP TRIGGER fail_photo').run()
     assert.equal((await send(photo)).status, 'applied')
@@ -107,7 +107,7 @@ try {
         'duplicate_media',
     )
     assert.deepEqual((await seen()).mediaIds, ['test-photo'])
-    assert.equal((await history()).count, 2)
+    assert.equal((await history()).count, 3)
     await read(await a.api('/api/nintendo/binding', 'DELETE'))
     const stale = {
         ...photo,
@@ -116,7 +116,7 @@ try {
         media: { ...photo.media, mediaId: 'old', contentHash: 'b'.repeat(64) },
     }
     assert.equal((await send(stale)).error, 'binding_changed')
-    assert.equal((await history()).count, 2)
+    assert.equal((await history()).count, 3)
     const current = await history()
     const reset = (snapshot = current) =>
         a.api(
@@ -129,7 +129,7 @@ try {
             headers,
         )
     assert.equal((await reset(beforePhoto)).status, 409)
-    assert.equal((await history()).count, 2)
+    assert.equal((await history()).count, 3)
     await app.db
         .prepare(
             "CREATE TRIGGER fail_reset BEFORE DELETE ON mutation_receipts BEGIN SELECT RAISE(ABORT,'simulated'); END",

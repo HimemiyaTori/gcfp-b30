@@ -100,8 +100,10 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
     }
     async function append(input: ImportedScore, source: ScoreHistory['source'], batchId: string, now: number, media?: MediaKey) {
         const details = validateAchievements(input, library.getChart(input.songId, input.chartId).chart)
-        const latest = await db.scoreHistory.where('[chartId+importedAt+historyKey]').between([input.chartId, Dexie.minKey], [input.chartId, Dexie.maxKey]).reverse().first()
-        if (latest && scoreIdentity(latest) === scoreIdentity(input)) return undefined
+        if (source !== 'manual') {
+            const latest = await db.scoreHistory.where('[chartId+importedAt+historyKey]').between([input.chartId, Dexie.minKey], [input.chartId, Dexie.maxKey]).reverse().first()
+            if (latest && scoreIdentity(latest) === scoreIdentity(input)) return undefined
+        }
         const lastPlayed = await db.scoreHistory.where('[chartId+playedAt]').between([input.chartId, Dexie.minKey], [input.chartId, Dexie.maxKey]).reverse().first()
         const entry: ScoreHistory = { historyKey: crypto.randomUUID(), userId: accountContext.userId, songId: input.songId, chartId: input.chartId, score: input.score, ...details, rating: rating(input), source, importedAt: now, playedAt: source === 'nso_ocr' ? input.updatedAt : now, updatedAt: input.updatedAt ?? now, batchId }
         const id = await db.scoreHistory.add(entry)
@@ -166,7 +168,6 @@ export function createScoreRepository(db: ScoreDatabase, library = songService, 
         },
         async addManual(songId: string, chartId: string, score: number, achievements: ScoreAchievements = {}) {
             return write(async () => {
-                if (await db.scores.where('chartId').equals(chartId).count()) throw new Error(t('errors.chartExists'))
                 const entry = await append({ songId, chartId, score, ...achievements }, 'manual', crypto.randomUUID(), Date.now())
                 if (entry) await projectAppended([entry])
                 return entry!.id
