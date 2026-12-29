@@ -195,7 +195,7 @@ defineExpose({ open })
             <div class="chart-heading">
                 <h3>{{ t('song.charts') }}</h3>
                 <div
-                    class="segmented chart-mode"
+                    class="segmented language-slider chart-mode"
                     role="group"
                     :aria-label="t('song.mode')"
                 >
@@ -277,44 +277,48 @@ defineExpose({ open })
                             chart.difficulty.toUpperCase()
                         }}</span>
                     </div>
-                    <dl v-if="notesOpen">
-                        <template v-for="field in chartFields" :key="field.key">
-                            <dt
-                                :class="{
-                                    'is-empty':
-                                        !chart[field.key] &&
-                                        (!field.special ||
-                                            !chart[field.special]),
-                                }"
-                            >
-                                {{
-                                    t(
-                                        `song.fields.${field.key}${field.special ? 'WithSpecial' : ''}`,
-                                    )
-                                }}
-                            </dt>
-                            <dd
-                                :class="{
-                                    'is-empty': !chart[field.key],
-                                }"
-                            >
-                                {{ chart[field.key] ?? '--' }}
-                                <span
-                                    v-if="
-                                        field.special &&
-                                        (chart[field.key] != null ||
-                                            chart[field.special] != null)
-                                    "
-                                    class="chart-special-count"
-                                    :class="{
-                                        'is-empty': !chart[field.special],
-                                    }"
-                                >
-                                    {{ ` (${chart[field.special] ?? '--'})` }}
-                                </span>
-                            </dd>
-                        </template>
-                    </dl>
+                    <div class="chart-notes" :aria-hidden="!notesOpen">
+                        <div>
+                            <dl>
+                                <template v-for="field in chartFields" :key="field.key">
+                                    <dt
+                                        :class="{
+                                            'is-empty':
+                                                !chart[field.key] &&
+                                                (!field.special ||
+                                                    !chart[field.special]),
+                                        }"
+                                    >
+                                        {{
+                                            t(
+                                                `song.fields.${field.key}${field.special ? 'WithSpecial' : ''}`,
+                                            )
+                                        }}
+                                    </dt>
+                                    <dd
+                                        :class="{
+                                            'is-empty': !chart[field.key],
+                                        }"
+                                    >
+                                        {{ chart[field.key] ?? '--' }}
+                                        <span
+                                            v-if="
+                                                field.special &&
+                                                (chart[field.key] != null ||
+                                                    chart[field.special] != null)
+                                            "
+                                            class="chart-special-count"
+                                            :class="{
+                                                'is-empty': !chart[field.special],
+                                            }"
+                                        >
+                                            {{ ` (${chart[field.special] ?? '--'})` }}
+                                        </span>
+                                    </dd>
+                                </template>
+                            </dl>
+                        </div>
+                    </div>
                 </article>
             </div>
             <section class="panel song-history">
@@ -363,7 +367,37 @@ defineExpose({ open })
 <style scoped>
 .song-dialog {
     width: min(1080px, calc(100vw - 32px));
+    /* 按常规歌曲信息、折叠的物量和两行历史成绩预留高度 */
+    height: min(834px, calc(100dvh - 32px));
     max-width: 1080px;
+    scrollbar-gutter: stable;
+    --scroll-thumb: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.song-dialog::-webkit-scrollbar {
+    width: 10px;
+}
+.song-dialog::-webkit-scrollbar-track {
+    margin-block: 10px;
+}
+.song-dialog::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 10px;
+}
+.song-dialog::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+}
+@supports not selector(::-webkit-scrollbar) {
+    .song-dialog {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+    }
+}
+.song-history :deep(.empty) {
+    min-height: 137px;
+    padding-block: 12px;
+    justify-content: center;
 }
 .song-history h2 {
     font-size: 15px;
@@ -416,12 +450,14 @@ dd {
     font-weight: 650;
 }
 .chart-mode {
-    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
 }
 .chart-mode button {
     padding: 7px 14px;
     font-size: 12px;
     letter-spacing: 0.04em;
+    transition: color 180ms ease;
 }
 .chart-details-grid {
     display: grid;
@@ -555,6 +591,19 @@ dd {
         font-size: 30px;
     }
 }
+.chart-notes {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 280ms var(--motion-ease-out), opacity 180ms ease;
+}
+.chart-notes[aria-hidden='false'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+.chart-notes > div {
+    overflow: hidden;
+}
 .chart-detail dl {
     position: relative;
     z-index: 1;
@@ -615,6 +664,9 @@ dd {
     color: #f0d8f8;
 }
 @media (--mobile) {
+    .chart-mode button {
+        padding-inline: 8px;
+    }
     .song-history h2 {
         font-size: 14px;
     }
