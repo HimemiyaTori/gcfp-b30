@@ -129,7 +129,7 @@ defineExpose({ open })
                 <AccountAvatar class="profile-preview" :src="source" :fallback="initial" />
                 <div class="profile-avatar-actions">
                     <button type="button" class="button secondary" :disabled="!!pending || !siteAccount.authenticated" @click="avatarInput?.click()"><Camera :size="15" />{{ t('siteAccount.uploadAvatar') }}</button>
-                    <button v-if="source" type="button" class="text-link" :disabled="!!pending || !siteAccount.authenticated" @click="resetAvatar">{{ t('siteAccount.resetAvatar') }}</button>
+                    <button v-if="source" type="button" class="text-link" :disabled="!!pending || !siteAccount.authenticated" @click="resetAvatar">{{ album.state.avatarUrl ? t('siteAccount.useNintendoAvatar') : t('siteAccount.resetAvatar') }}</button>
                 </div>
                 <input ref="avatarInput" type="file" hidden accept="image/png,image/jpeg,image/webp" :aria-label="t('siteAccount.uploadAvatar')" @change="changeAvatar" />
             </div>
