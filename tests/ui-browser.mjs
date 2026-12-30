@@ -136,7 +136,7 @@ try {
         await fresh.reload()
         await fresh.getByRole('heading', { name: settingsHeadings.ja, exact: true }).waitFor()
         await songToggle(fresh, 'ja', 'en').waitFor()
-        assert.equal(await fresh.title(), 'Groove Archive · FP スコア管理')
+        assert.equal(await fresh.title(), 'Groove Archive')
         await context.close()
     }
     assert.deepEqual(errors, [])

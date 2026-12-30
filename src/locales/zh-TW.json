@@ -18,7 +18,6 @@
         "retry": "重試"
     },
     "app": {
-        "documentTitle": "Groove Archive · FP 成績管理",
         "homeTitle": "讓每一份成績，都有跡可循。",
         "intro": {
             "home": "記錄熱愛，收集進步。下一次，向更高的 Rating 出發。",
@@ -488,46 +487,43 @@
             "notice": "確認須知",
             "login": "登入綁定"
         },
-        "noticeIntro": "綁定後，開啟本站時會自動讀取 Nintendo Switch App 相簿中的 GCFP 截圖，在本機辨識並登錄成績。綁定前請仔細閱讀以下說明。",
+        "noticeIntro": "綁定後，開啟本站時會自動讀取 Nintendo Switch App 相簿中的 GCFP 截圖，在本機辨識並登錄成績。綁定前請悉知：",
         "notices": {
             "unofficial": {
                 "title": "非官方連線",
-                "text": "本功能透過非官方介面讀取相簿，任天堂更新後可能隨時失效。我們無法保證使用後帳號完全沒有風險，請自行判斷是否綁定。"
+                "text": "本功能透過非官方介面讀取相簿，任天堂更新後可能隨時失效。我們無法保證使用後帳號完全沒有風險。"
             },
             "thirdParty": {
                 "title": "資料經手方",
-                "text": "Cloudflare 會在傳輸中經手登入憑證、相簿清單和截圖；第三方服務 nxapi-znca-api 會處理 Nintendo 身分權杖、Coral 權杖及加密前後的請求內容。Nintendo 憑據依下述方式加密儲存，相簿清單與截圖不持久保存。"
+                "text": "Cloudflare 會在傳輸中經手登入憑證、相簿清單和截圖；第三方服務 nxapi-znca-api 會處理 Nintendo 身分權杖、Coral 權杖及加密前後的請求內容。Nintendo 憑據依下述方式加密儲存，不保存相簿清單與截圖。"
             },
             "storage": {
                 "title": "憑證與成績保存",
-                "text": "Nintendo 登入憑據與續期快取會加密儲存在本站伺服器並關聯目前站內帳號，網頁腳本無法讀取；在其他裝置登入本站帳號後可自動恢復綁定，登出不會解除綁定。截圖在本機辨識，登入後同步成績"
+                "text": "Nintendo 登入憑據與續期快取會加密儲存在本站伺服器並關聯目前站內帳號，網頁腳本無法讀取。截圖只在本機辨識，成績只在登入後上傳伺服器。"
             },
             "scope": {
                 "title": "讀取範圍",
-                "text": "僅讀取 Switch 2 已上傳至 Nintendo Switch App 的 GCFP 截圖。雲端相簿最多保存 100 個檔案、30 天，過期或未上傳的截圖無法讀取。"
+                "text": "僅讀取已上傳至 Nintendo Switch App 的 GCFP 截圖，我們保證不讀取您 GCFP 以外其他遊戲的截圖。任天堂目前設定雲端相簿最多保存 100 個檔案、保留 30 天，過期的截圖無法讀取。"
             }
         },
         "consent": "我已閱讀並了解上述風險與資料處理方式",
         "agree": "同意並繼續",
-        "loginIntro": "依以下三個步驟完成綁定。登入連結 10 分鐘內有效，過期後可重新產生。",
         "guide": {
             "login": {
                 "title": "登入 Nintendo 帳號",
-                "text": "點選「前往登入」，在新開啟的頁面登入要綁定的 Nintendo 帳號。"
+                "text": "請點選按鈕，登入要綁定的 Nintendo 帳號。連結 10 分鐘內有效。"
             },
             "copy": {
                 "title": "複製連結",
                 "text": "登入後頁面會顯示帳號選擇按鈕（如「選擇此人」）。請不要直接點選，在按鈕上按右鍵（手機上長按），選擇「複製連結網址」。"
             },
             "paste": {
-                "title": "回來貼上",
-                "text": "回到本頁面，把複製的連結貼到下方，點選「完成綁定」。"
+                "title": "回來貼上"
             }
         },
         "openLogin": "前往登入",
         "preparing": "正在產生登入連結…",
         "regenerate": "重新產生連結",
-        "callback": "帳號連結",
         "paste": "貼上",
         "pasteFailed": "無法讀取剪貼簿，請手動貼上連結",
         "invalidLink": "連結應以 npf 開頭，請複製帳號選擇按鈕的連結位址。",
@@ -591,7 +587,7 @@
         "logout": "登出",
         "loginTitle": "登入",
         "email": "電子郵件",
-        "code": "驗證碼",
+        "code": "電子郵件驗證碼",
         "sendCode": "傳送驗證碼",
         "resendIn": "{seconds} 秒後重傳",
         "waitToRetry": "稍後重試",
@@ -611,7 +607,7 @@
         "saved": "帳號資料已儲存",
         "uploadAvatar": "上傳頭像",
         "avatarHint": "支援 PNG、JPEG、WebP，最多 10 MB；頭像會置中裁切並壓縮後上傳",
-        "resetAvatar": "使用預設頭像",
+        "resetAvatar": "使用 Nintendo 頭像",
         "expired": "登入已過期，此裝置的帳號資料仍保留。重新登入後可繼續使用 Nintendo 相簿",
         "relogin": "重新登入",
         "logoutDescription": "登出後停止辨識與同步，本機成績仍可見。再次登入同一帳號時繼續同步。換帳號將捨棄舊帳號尚未提交的變更。",

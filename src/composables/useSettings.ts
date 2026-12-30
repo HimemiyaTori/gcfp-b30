@@ -1,5 +1,5 @@
 import { computed, ref, watch, watchEffect } from 'vue'
-import { i18n, t, UI_LANGUAGE_KEY, type UiLanguage } from '../i18n'
+import { i18n, UI_LANGUAGE_KEY, type UiLanguage } from '../i18n'
 export { uiLanguages, type UiLanguage } from '../i18n'
 type Theme = 'system' | 'light' | 'dark'
 function read(key: string) {
@@ -32,7 +32,6 @@ watch(uiLanguage, (language) => {
 watchEffect(() => {
     i18n.global.locale.value = uiLanguage.value
     document.documentElement.lang = uiLanguage.value
-    document.title = t('app.documentTitle')
 })
 const media = window.matchMedia('(prefers-color-scheme: dark)')
 const systemDark = ref(media.matches)

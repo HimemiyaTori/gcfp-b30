@@ -153,7 +153,6 @@ defineExpose({ open })
                 </div>
             </template>
             <template v-else>
-                <p class="muted">{{ t('bind.loginIntro') }}</p>
                 <ol class="bind-guide">
                     <li>
                         <span class="bind-index">1</span>
@@ -189,10 +188,8 @@ defineExpose({ open })
                     <li>
                         <span class="bind-index">3</span>
                         <div>
-                            <h3>{{ t('bind.guide.paste.title') }}</h3>
-                            <p>{{ t('bind.guide.paste.text') }}</p>
-                            <div class="bind-field between">
-                                <label for="bind-callback">{{ t('bind.callback') }}</label>
+                            <div class="bind-paste-head between">
+                                <h3 id="bind-paste-title">{{ t('bind.guide.paste.title') }}</h3>
                                 <button type="button" class="text-link" @click="paste">
                                     <ClipboardPaste :size="13" />{{ t('bind.paste') }}
                                 </button>
@@ -203,6 +200,7 @@ defineExpose({ open })
                                 rows="3"
                                 autocomplete="off"
                                 spellcheck="false"
+                                aria-labelledby="bind-paste-title"
                                 placeholder="npf71b963c1b7b6d119://auth#session_state=…"
                             />
                             <p v-if="callback.trim() && !linkValid" class="warning">{{ t('bind.invalidLink') }}</p>
@@ -274,6 +272,9 @@ defineExpose({ open })
     list-style: none;
     padding: 0;
     margin: 0;
+}
+.bind-guide {
+    margin-top: 22px;
 }
 .bind-notices {
     display: grid;
@@ -372,16 +373,12 @@ defineExpose({ open })
     gap: 14px;
     margin-top: 12px;
 }
-.bind-field {
+.bind-paste-head {
     gap: 10px;
-    margin-top: 12px;
     margin-bottom: 8px;
-    font-size: 12px;
 }
-.bind-field label {
+.bind-paste-head h3 {
     margin: 0;
-    font-size: 12px;
-    font-weight: 600;
 }
 .bind-dialog textarea {
     display: block;

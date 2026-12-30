@@ -61,7 +61,7 @@ async function linkNintendo(page) {
     const link = bind.getByRole('link', { name: '前往登录' })
     await link.waitFor()
     const state = new URL(await link.getAttribute('href')).searchParams.get('state')
-    await bind.getByLabel('账号链接', { exact: true }).fill(`npf71b963c1b7b6d119://auth#state=${state}&session_token_code=browser-code`)
+    await bind.locator('#bind-callback').fill(`npf71b963c1b7b6d119://auth#state=${state}&session_token_code=browser-code`)
     await bind.getByRole('button', { name: '完成绑定', exact: true }).click()
     await bind.getByRole('heading', { name: '绑定成功', exact: true }).waitFor()
     assert.equal(await bind.getByRole('button', { name: '完成', exact: true }).count(), 0)
@@ -227,7 +227,7 @@ try {
     }
     await second.page.setViewportSize({ width: 390, height: 844 })
     await second.page.screenshot({ path: '.preview/account-profile-390.png', fullPage: true, animations: 'disabled' })
-    await mobileProfile.getByRole('button', { name: '使用默认头像', exact: true }).click()
+    await mobileProfile.locator('.profile-avatar-actions .text-link').click()
     await mobileProfile.locator('.profile-preview img[src^="https://avatars.example.test/"]').waitFor()
     await mobileProfile.getByLabel('昵称（可选）', { exact: true }).fill('手机取消的修改')
     await mobileProfile.getByRole('button', { name: '取消', exact: true }).click()

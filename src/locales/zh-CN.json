@@ -18,7 +18,6 @@
         "retry": "重试"
     },
     "app": {
-        "documentTitle": "Groove Archive · FP 成绩管理",
         "homeTitle": "让每一份成绩，都有迹可循。",
         "intro": {
             "home": "记录热爱，收集进步。下一次，向更高的 Rating 出发。",
@@ -488,46 +487,43 @@
             "notice": "确认须知",
             "login": "登录绑定"
         },
-        "noticeIntro": "绑定后，打开本站时会自动读取 Nintendo Switch App 相册中的 GCFP 截图，在本机识别并录入成绩。绑定前请仔细阅读以下说明。",
+        "noticeIntro": "绑定后，打开本站时会自动读取 Nintendo Switch App 相册中的 GCFP 截图，在本机识别并录入成绩。绑定前请悉知：",
         "notices": {
             "unofficial": {
                 "title": "非官方接入",
-                "text": "本功能通过非官方接口读取相册，任天堂更新后可能随时失效。我们无法保证使用后账号完全没有风险，请自行判断是否绑定。"
+                "text": "本功能通过非官方接口读取相册，任天堂更新后可能随时失效。我们无法保证使用后账号完全没有风险。"
             },
             "thirdParty": {
                 "title": "数据经手方",
-                "text": "Cloudflare 会在传输中经手登录凭据、相册列表和截图；第三方服务 nxapi-znca-api 会处理 Nintendo 身份令牌、Coral 令牌及加密前后的请求内容。Nintendo 凭据按下述方式加密保存，相册列表与截图不持久化。"
+                "text": "Cloudflare 会在传输中经手登录凭据、相册列表和截图；第三方服务 nxapi-znca-api 会处理 Nintendo 身份令牌、Coral 令牌及加密前后的请求内容。Nintendo 凭据按下述方式加密保存，不保存相册列表与截图。"
             },
             "storage": {
                 "title": "凭据与成绩保存",
-                "text": "Nintendo 登录凭据与续期缓存加密保存在本站服务器并关联当前站内账号，网页脚本无法读取；在其他设备登录本站账号后可自动恢复绑定，退出登录不会解绑。截图在本机识别，登录后同步成绩"
+                "text": "Nintendo 登录凭据与续期缓存加密保存在本站服务器并关联当前站内账号，网页脚本无法读取。截图只在本机识别，成绩只在登录后上传服务器。"
             },
             "scope": {
                 "title": "读取范围",
-                "text": "仅读取 Switch 2 已上传到 Nintendo Switch App 的 GCFP 截图。云端相册最多保存 100 个文件、30 天，过期或未上传的截图无法读取。"
+                "text": "仅读取已上传到 Nintendo Switch App 的 GCFP 截图，我们保证不读取您 GCFP 以外其他游戏的截图。任天堂目前设定云端相册最多保存 100 个文件、保留 30 天，过期的截图无法读取。"
             }
         },
         "consent": "我已阅读并了解上述风险与数据处理方式",
         "agree": "同意并继续",
-        "loginIntro": "按以下三步完成绑定。登录链接 10 分钟内有效，过期后可重新生成。",
         "guide": {
             "login": {
                 "title": "登录 Nintendo 账号",
-                "text": "点击「前往登录」，在新打开的页面登录要绑定的 Nintendo 账号。"
+                "text": "请点击按钮，登录要绑定的 Nintendo 账号。链接 10 分钟内有效。"
             },
             "copy": {
                 "title": "复制链接",
                 "text": "登录后页面会显示账号选择按钮（如「选择此人」）。请不要直接点击，在按钮上点击右键（手机上长按），选择「复制链接地址」。"
             },
             "paste": {
-                "title": "粘贴链接",
-                "text": "回到本页面，把复制的链接粘贴到下方，点击「完成绑定」。"
+                "title": "粘贴链接"
             }
         },
         "openLogin": "前往登录",
         "preparing": "正在生成登录链接…",
         "regenerate": "重新生成链接",
-        "callback": "账号链接",
         "paste": "粘贴",
         "pasteFailed": "无法读取剪贴板，请手动粘贴链接",
         "invalidLink": "链接应以 npf 开头，请复制账号选择按钮的链接地址。",
@@ -591,7 +587,7 @@
         "logout": "退出登录",
         "loginTitle": "登录",
         "email": "邮箱",
-        "code": "验证码",
+        "code": "邮箱验证码",
         "sendCode": "发送验证码",
         "resendIn": "{seconds} 秒后重发",
         "waitToRetry": "稍后重试",
@@ -611,7 +607,7 @@
         "saved": "账号资料已保存",
         "uploadAvatar": "上传头像",
         "avatarHint": "支持 PNG、JPEG、WebP，最多 10 MB；头像会居中裁切并压缩后上传",
-        "resetAvatar": "使用默认头像",
+        "resetAvatar": "使用 Nintendo 头像",
         "expired": "登录已过期，本机账号数据仍保留。重新登录后可继续使用 Nintendo 相册",
         "relogin": "重新登录",
         "logoutDescription": "退出后停止识别和同步，本机成绩仍然可见。再次登录同一账号时继续同步。换号会丢弃原账号未提交的修改。",

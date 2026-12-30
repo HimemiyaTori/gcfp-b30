@@ -18,7 +18,6 @@
         "retry": "Retry"
     },
     "app": {
-        "documentTitle": "Groove Archive · FP Score Manager",
         "homeTitle": "Every score leaves a trace.",
         "intro": {
             "home": "Record what you love, collect your progress. Next stop: a higher Rating.",
@@ -488,46 +487,43 @@
             "notice": "Review notice",
             "login": "Sign in & link"
         },
-        "noticeIntro": "Once linked, opening this site automatically reads GCFP screenshots from your Nintendo Switch App album, recognizes them on this device and records the scores. Please read the following before linking.",
+        "noticeIntro": "Once linked, opening this site automatically reads GCFP screenshots from your Nintendo Switch App album, recognizes them on this device and records the scores. Please note before linking:",
         "notices": {
             "unofficial": {
                 "title": "Unofficial integration",
-                "text": "The album is read through unofficial APIs that may stop working after Nintendo updates. We cannot guarantee that your account is free of risk. Decide for yourself whether to link."
+                "text": "The album is read through unofficial APIs that may stop working after Nintendo updates. We cannot guarantee that your account is free of risk."
             },
             "thirdParty": {
                 "title": "Who handles your data",
-                "text": "Cloudflare handles sign-in credentials, the album list and screenshots in transit. The third-party service nxapi-znca-api processes Nintendo identity tokens, Coral tokens and request contents before and after encryption. Nintendo credentials are encrypted as described below; album lists and screenshots are not persisted."
+                "text": "Cloudflare handles sign-in credentials, the album list and screenshots in transit. The third-party service nxapi-znca-api processes Nintendo identity tokens, Coral tokens and request contents before and after encryption. Nintendo credentials are encrypted as described below; album lists and screenshots are not saved."
             },
             "storage": {
                 "title": "Credentials and scores",
-                "text": "Encrypted Nintendo credentials and renewal cache are stored on this server under your site account, unreadable by page scripts. Signing in on another device restores the link. Signing out does not unlink Nintendo. Screenshots are processed locally. Scores sync when signed in."
+                "text": "Encrypted Nintendo credentials and renewal cache are stored on this server under your site account, unreadable by page scripts. Screenshots are recognized only on this device. Scores are uploaded to the server only after signing in."
             },
             "scope": {
                 "title": "What is read",
-                "text": "Only GCFP screenshots uploaded from Switch 2 to Nintendo Switch App are read. The cloud album keeps at most 100 files for 30 days; expired or unuploaded screenshots cannot be read."
+                "text": "Only GCFP screenshots uploaded to Nintendo Switch App are read. We guarantee that we do not read screenshots from games other than GCFP. Nintendo currently keeps at most 100 files in the cloud album for 30 days; expired screenshots cannot be read."
             }
         },
         "consent": "I have read and understand the risks and data handling above",
         "agree": "Agree and continue",
-        "loginIntro": "Finish linking in three steps. The sign-in link is valid for 10 minutes and can be regenerated.",
         "guide": {
             "login": {
                 "title": "Sign in to Nintendo",
-                "text": "Select “Go to sign-in” and sign in to the Nintendo Account you want to link on the page that opens."
+                "text": "Click the button and sign in to the Nintendo Account you want to link. The link is valid for 10 minutes."
             },
             "copy": {
                 "title": "Copy the link",
                 "text": "After signing in, an account selection button (such as “Select this person”) appears. Do not click it. Right-click it (long-press on mobile) and choose “Copy link address”."
             },
             "paste": {
-                "title": "Paste it here",
-                "text": "Come back to this page, paste the copied link below and select “Finish linking”."
+                "title": "Paste it here"
             }
         },
         "openLogin": "Go to sign-in",
         "preparing": "Generating sign-in link…",
         "regenerate": "Generate new link",
-        "callback": "Account link",
         "paste": "Paste",
         "pasteFailed": "Unable to read the clipboard. Paste the link manually.",
         "invalidLink": "The link should start with npf. Copy the link of the account selection button.",
@@ -591,7 +587,7 @@
         "logout": "Sign out",
         "loginTitle": "Sign in",
         "email": "Email",
-        "code": "Verification code",
+        "code": "Email verification code",
         "sendCode": "Send code",
         "resendIn": "Resend in {seconds}s",
         "waitToRetry": "Try again later",
@@ -611,7 +607,7 @@
         "saved": "Account profile saved",
         "uploadAvatar": "Upload avatar",
         "avatarHint": "PNG, JPEG or WebP, up to 10 MB. Your avatar is center-cropped and compressed before upload.",
-        "resetAvatar": "Use default avatar",
+        "resetAvatar": "Use Nintendo avatar",
         "expired": "Your session expired. Local account data is kept. Sign in again to use Nintendo albums.",
         "relogin": "Sign in again",
         "logoutDescription": "Signing out stops recognition and sync. Scores remain visible. Sign back in to sync changes. Switching accounts discards pending changes for the old account.",
