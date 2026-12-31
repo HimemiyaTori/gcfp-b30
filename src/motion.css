@@ -1,27 +1,28 @@
 /* 统一动效规范：显式启用，不为每个卡片后代元素添加动画 */
 :root { --motion-ease-out: cubic-bezier(.2, .8, .2, 1); }
-:where(.language-slider) {
+:where(.segmented-slider) {
     --columns: 2;
     --rows: 1;
     --inset: 4px;
 }
 /* 第三、四项在双行布局中移到下一行，单行布局中继续向右 */
 @supports selector(:has(*)) {
-    .language-slider {
+    .segmented-slider {
         position: relative;
         isolation: isolate;
         --column: 0;
         --row: 0;
     }
-    .language-slider:has(> :nth-child(2).selected) { --column: 1; }
-    .language-slider:has(> :nth-child(n + 3).selected) {
+    .segmented-slider:has(> :nth-child(2).selected) { --column: 1; }
+    .segmented-slider:has(> :nth-child(n + 3).selected) {
         --row: calc(var(--rows) - 1);
         --column: calc(var(--columns) - 2);
     }
-    .language-slider:has(> :nth-child(4).selected) {
+    .segmented-slider:has(> :nth-child(4).selected) {
         --column: calc(var(--columns) - 1);
     }
-    .language-slider::before {
+    .segmented-slider:has(> :nth-child(3):last-child.selected) { --column: 2; }
+    .segmented-slider::before {
         content: '';
         position: absolute;
         z-index: -1;
@@ -36,7 +37,7 @@
         box-shadow: 0 1px 4px #0000000c;
         transition: transform 280ms var(--motion-ease-out), background-color 220ms ease;
     }
-    .language-slider button.selected {
+    .segmented-slider button.selected {
         background: transparent;
         box-shadow: none;
     }
@@ -131,4 +132,26 @@
     height: 100%;
     object-fit: contain;
     object-position: left center;
+}
+
+.dialog-step {
+    animation: dialog-step-in 200ms var(--motion-ease-out);
+}
+@keyframes dialog-step-in {
+    from { opacity: 0; transform: translateY(6px); }
+}
+@media (--mobile) {
+    .filter-panel, .score-card-expand {
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 260ms var(--motion-ease-out),
+                    margin-top 260ms var(--motion-ease-out), opacity 180ms ease, visibility 0s;
+    }
+    .filter-bar:not(.filters-expanded) .filter-panel,
+    .score-card-expand[inert] {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition-delay: 0s, 0s, 0s, 180ms;
+    }
 }

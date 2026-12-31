@@ -30,8 +30,13 @@
 .score-table tr:last-child td {
     border-bottom: 0;
 }
-.score-table tbody tr:hover {
-    background: var(--field);
+.score-table tbody tr {
+    transition: background-color 150ms ease;
+}
+@media (hover: hover) {
+    .score-table tbody tr:hover {
+        background: var(--field);
+    }
 }
 .score-table .num {
     text-align: right;
@@ -187,13 +192,15 @@
 .table-pagination button {
     padding: 7px 12px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     background: var(--field);
     color: var(--text);
 }
-.table-pagination button:not(:disabled):hover {
-    border-color: var(--accent);
-    color: var(--accent);
+@media (hover: hover) {
+    .table-pagination button:not(:disabled):hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
 }
 .table-pagination button:disabled {
     cursor: not-allowed;
@@ -250,7 +257,7 @@
         min-height: 44px;
         padding: 8px;
         border: 1px solid var(--line);
-        border-radius: 6px;
+        border-radius: var(--control-radius);
         background: var(--field);
         color: var(--text);
     }
@@ -390,18 +397,25 @@
         font-size: 12px;
         font-variant-numeric: tabular-nums;
     }
+    .score-card-expand {
+        display: grid;
+    }
     .score-card-details {
+        min-height: 0;
+        overflow: clip;
+        overflow-clip-margin: 7px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 12px;
-        margin-top: 10px;
-        padding-top: 12px;
-        border-top: 1px solid var(--line);
+        background: linear-gradient(var(--line), var(--line)) 0 10px / 100% 1px no-repeat;
         color: var(--muted);
         font-size: 12px;
         line-height: 1.6;
         overflow-wrap: anywhere;
+    }
+    .score-card-details > * {
+        margin-top: 23px;
     }
     .score-card-detail-copy {
         display: flex;
@@ -424,7 +438,7 @@
         min-height: 44px;
         padding: 8px 10px;
         border: 1px solid var(--line);
-        border-radius: 6px;
+        border-radius: var(--control-radius);
         background: var(--field);
         color: var(--accent);
         white-space: nowrap;
@@ -455,7 +469,9 @@
     font-size: inherit;
     white-space: nowrap;
 }
-.sort-button:hover,
+@media (hover: hover) {
+    .sort-button:hover { color: var(--accent); }
+}
 .sort-button.selected {
     color: var(--accent);
 }

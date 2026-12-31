@@ -49,7 +49,9 @@ watch(value, next => { if (!next) input.value.setVisible(false) })
 .password-control input { width: 100%; min-width: 0; padding-inline-end: 48px; font-size: 15px; }
 .password-control input::-ms-reveal { display: none; }
 .password-visibility { position: absolute; inset-block: 1px; right: 1px; display: grid; place-items: center; width: 42px; padding: 0; border-radius: 5px; background: transparent; color: var(--muted); }
-.password-visibility:hover:not(:disabled) { color: var(--accent); }
+@media (hover: hover) {
+    .password-visibility:hover:not(:disabled) { color: var(--accent); }
+}
 .password-visibility :deep([data-part='indicator']) { display: flex; }
 .password-hint { color: var(--muted); font-size: 12px; }
 </style>

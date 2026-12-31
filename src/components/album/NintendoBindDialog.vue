@@ -122,7 +122,7 @@ defineExpose({ open })
                     <span>2</span>{{ t('bind.steps.login') }}
                 </li>
             </ol>
-            <template v-if="step === 'notice'">
+            <div v-if="step === 'notice'" class="dialog-step">
                 <p class="muted">{{ t('bind.noticeIntro') }}</p>
                 <ul class="bind-notices">
                     <li v-for="notice in notices" :key="notice.id">
@@ -151,8 +151,8 @@ defineExpose({ open })
                         {{ t('bind.agree') }}
                     </button>
                 </div>
-            </template>
-            <template v-else>
+            </div>
+            <div v-else class="dialog-step">
                 <ol class="bind-guide">
                     <li>
                         <span class="bind-index">1</span>
@@ -217,7 +217,7 @@ defineExpose({ open })
                         {{ pending ? t('bind.finishing') : t('bind.finish') }}
                     </button>
                 </div>
-            </template>
+            </div>
         </template>
     </dialog>
 </template>
@@ -387,15 +387,14 @@ defineExpose({ open })
     resize: vertical;
     padding: 10px 12px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--control-radius);
     background: var(--field);
     color: inherit;
     font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
     word-break: break-all;
 }
-.bind-dialog textarea:focus-visible {
-    outline: 3px solid #68bce9;
-    outline-offset: 2px;
+.bind-dialog textarea:focus {
+    border-color: var(--accent);
 }
 .bind-safety {
     display: flex;

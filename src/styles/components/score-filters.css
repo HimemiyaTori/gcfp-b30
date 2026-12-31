@@ -1,9 +1,13 @@
 /* 成绩搜索、筛选控件与筛选标签 */
+.filter-heading {
+    min-height: auto;
+    padding-bottom: 10px;
+}
 .filter-toggle {
     display: none;
 }
 .filter-bar {
-    padding: 22px 24px;
+    padding: 10px 24px 22px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -15,18 +19,31 @@
     gap: 10px;
     background: var(--field);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     padding: 0 12px;
-    min-width: 290px;
+    min-width: 0;
     color: var(--muted);
+}
+.filter-bar .search-field {
+    min-width: 290px;
+}
+.search-field label {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    cursor: text;
 }
 .search-field input {
     border: 0;
     background: transparent;
-    width: 100%;
+    min-width: 0;
+    flex: 1;
     padding: 11px 0;
 }
-.filter-bar > .row {
+.filter-panel { display: contents; }
+.filter-controls {
     flex-wrap: wrap;
     color: var(--muted);
 }
@@ -44,7 +61,7 @@
     max-width: 100%;
     padding: 6px 9px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     background: var(--soft);
     color: var(--accent);
     font-size: 12px;
@@ -63,7 +80,7 @@
     gap: 4px;
     background: var(--field);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     padding: 0 8px;
     color: var(--muted);
 }
@@ -75,13 +92,16 @@
     text-align: center;
 }
 @media (--mobile) {
+    .filter-heading {
+        padding-inline: 16px;
+    }
     .filter-bar {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: 16px;
-        gap: 12px;
+        padding: 10px 16px 16px;
+        gap: 0 12px;
     }
-    .search-field {
+    .filter-bar .search-field {
         width: 100%;
         min-width: 0;
     }
@@ -89,6 +109,10 @@
     .filter-bar select {
         min-height: 44px;
         font-size: 16px;
+    }
+    .search-clear {
+        width: 40px;
+        height: 42px;
     }
     .filter-toggle {
         display: flex;
@@ -98,25 +122,32 @@
         min-height: 44px;
         padding: 8px 10px;
         border: 1px solid var(--line);
-        border-radius: 6px;
+        border-radius: var(--control-radius);
         background: var(--field);
         font-size: 12px;
     }
-    .filter-toggle[aria-expanded='true'] {
-        color: var(--accent);
-        background: var(--soft);
+    .filter-toggle svg:last-child {
+        transition: transform 250ms var(--motion-ease-out);
     }
     .filter-toggle[aria-expanded='true'] svg:last-child {
         transform: rotate(180deg);
     }
-    .filter-bar > .row {
+    .filter-controls {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-column: 1 / -1;
         width: 100%;
+        min-height: 0;
+        overflow: clip;
+        overflow-clip-margin: 8px;
     }
-    .filter-bar:not(.filters-expanded) .filter-controls {
-        display: none;
+    .filter-panel {
+        grid-column: 1 / -1;
+        display: grid;
+    }
+    .filters-expanded .filter-panel,
+    .filter-chips {
+        margin-top: 12px;
     }
     .filter-chips {
         grid-column: 1 / -1;
@@ -141,4 +172,52 @@
         width: 0;
         min-width: 0;
     }
+}
+
+.search-clear {
+    flex: none;
+    margin-right: -6px;
+}
+.search-field.active,
+.filter-bar .filter-toggle.active,
+.filter-bar .filter-toggle[aria-expanded='true'],
+.filter-bar .active select {
+    background: var(--soft);
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+    color: var(--accent);
+}
+.level-range.active:not(:focus-within) {
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+.filter-controls .active > svg,
+.level-range.active > span,
+.level-range:focus-within > span {
+    color: var(--accent);
+}
+.filter-controls select option {
+    background: var(--panel);
+    color: var(--text);
+}
+.search-field:focus-within,
+.filter-bar .select-field select:focus {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+@media (hover: hover) {
+    .search-field:hover,
+    .filter-bar :where(.level-range, select, .filter-toggle, .filter-chip):hover {
+        border-color: var(--accent);
+    }
+    .filter-chip:hover {
+        background: color-mix(in srgb, var(--accent) 12%, var(--soft));
+    }
+    .filter-clear:hover { text-decoration: underline; }
+}
+.chip-enter-active, .chip-leave-active, .chip-move {
+    transition: opacity 180ms ease, transform 200ms var(--motion-ease-out);
+}
+.chip-leave-active { pointer-events: none; }
+.chip-enter-from, .chip-leave-to {
+    transform: translateY(-3px) scale(.98);
+    opacity: 0;
 }

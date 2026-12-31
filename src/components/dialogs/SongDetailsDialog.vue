@@ -195,7 +195,7 @@ defineExpose({ open })
             <div class="chart-heading">
                 <h3>{{ t('song.charts') }}</h3>
                 <div
-                    class="segmented language-slider chart-mode"
+                    class="segmented segmented-slider chart-mode"
                     role="group"
                     :aria-label="t('song.mode')"
                 >
@@ -371,28 +371,6 @@ defineExpose({ open })
     height: min(834px, calc(100dvh - 32px));
     max-width: 1080px;
     scrollbar-gutter: stable;
-    --scroll-thumb: color-mix(in srgb, var(--muted) 45%, transparent);
-}
-.song-dialog::-webkit-scrollbar {
-    width: 10px;
-}
-.song-dialog::-webkit-scrollbar-track {
-    margin-block: 10px;
-}
-.song-dialog::-webkit-scrollbar-thumb {
-    background: var(--scroll-thumb);
-    background-clip: padding-box;
-    border: 2px solid transparent;
-    border-radius: 10px;
-}
-.song-dialog::-webkit-scrollbar-thumb:hover {
-    background-color: var(--muted);
-}
-@supports not selector(::-webkit-scrollbar) {
-    .song-dialog {
-        scrollbar-width: thin;
-        scrollbar-color: var(--scroll-thumb) transparent;
-    }
 }
 .song-history :deep(.empty) {
     min-height: 137px;
@@ -561,8 +539,10 @@ dd {
     color: var(--muted);
     font-size: 12px;
 }
-.chart-notes-toggle:hover {
-    color: var(--accent);
+@media (hover: hover) {
+    .chart-notes-toggle:hover {
+        color: var(--accent);
+    }
 }
 .chart-notes-toggle svg {
     transition: transform 0.2s ease;

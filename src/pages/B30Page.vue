@@ -96,7 +96,7 @@ function ratingDescription(summary: ReturnType<typeof getModeB30>) {
 
 
     <section class="panel">
-        <div class="section-title between">
+        <div class="section-title between filter-heading">
             <div class="row gap-2">
                 <Trophy :size="18" />
                 <h2>{{ selectedRating.label }} · Best 30</h2>

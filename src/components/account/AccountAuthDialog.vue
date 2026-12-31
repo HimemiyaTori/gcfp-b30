@@ -117,20 +117,20 @@ defineExpose({ open })
             <AnimatedSuccess />
             <h2 id="account-auth-title">{{ successTitle }}</h2>
         </div>
-        <template v-else-if="step === 'nintendo'">
+        <div v-else-if="step === 'nintendo'" class="dialog-step">
             <div class="eyebrow">NINTENDO SWITCH 2</div>
             <h2 id="account-auth-title">{{ title }}</h2>
             <div class="account-nintendo-visual" aria-hidden="true"><Gamepad2 :size="32" /><span>→</span><Images :size="30" /><span>→</span><ScanLine :size="30" /></div>
             <p class="muted account-auth-description">{{ t('siteAccount.nintendoDescription') }}</p>
             <p class="muted account-auth-description">{{ t('siteAccount.nintendoOptional') }}</p>
             <div class="dialog-actions account-nintendo-actions"><button type="button" class="button secondary" @click="finishOnboarding">{{ t('siteAccount.skipNintendo') }}</button><button type="button" class="button primary" @click="beginNintendo">{{ t('account.bind') }}</button></div>
-        </template>
+        </div>
         <template v-else>
             <div class="eyebrow">GROOVE ARCHIVE</div>
             <h2 id="account-auth-title">{{ title }}</h2>
             <p class="muted account-auth-description">{{ t('scoreSync.note') }}</p>
             <p v-if="mode === 'register'" class="muted account-auth-description">{{ t(step === 'details' ? 'siteAccount.setupDescription' : 'siteAccount.registerDescription') }}</p>
-            <form class="account-auth-form" @submit.prevent="submit">
+            <form :key="mode + step" class="account-auth-form dialog-step" @submit.prevent="submit">
                 <template v-if="step === 'details'">
                     <p class="account-verified-email">{{ email }}</p>
                     <label><span>{{ t('siteAccount.nickname') }}</span><input v-model="nickname" autocomplete="nickname" maxlength="40" :placeholder="t('siteAccount.nicknamePlaceholder')" :disabled="!!pending" /></label>

@@ -62,7 +62,7 @@ onUnmounted(() => narrowSidebar.removeEventListener('change', syncSidebarToViewp
             <div class="ui-language-control sidebar-copy">
                 <span class="ui-language-icon" aria-hidden="true"></span>
                 <div
-                    class="ui-language-options language-slider"
+                    class="ui-language-options segmented-slider"
                     role="group"
                     :aria-label="t('settings.uiLanguage')"
                 >

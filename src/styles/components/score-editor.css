@@ -1,8 +1,8 @@
 /* 成绩编辑中的歌曲选择、谱面选择与预览 */
 .song-options {
-    max-height: 160px;
+    max-height: 184px;
     overflow-y: auto;
-    margin-top: 10px;
+    margin-top: 12px;
     border: 1px solid var(--line);
     border-radius: 8px;
 }
@@ -19,7 +19,8 @@
     gap: 10px;
 }
 .song-options button.selected {
-    background: var(--soft-gradient);
+    box-shadow: inset 3px 0 var(--accent);
+    background: var(--soft);
     color: var(--accent);
 }
 .song-options small {
@@ -31,14 +32,15 @@
     margin-top: 14px;
     padding: 12px;
     background: var(--field);
-    border-radius: 7px;
+    border-radius: var(--control-radius);
 }
 .selected-song small {
     font-size: 10px;
     color: var(--muted);
-    margin-bottom: 5px;
+    line-height: 1.5;
 }
 .selected-song strong {
+    margin-block: 3px;
     font-size: 13px;
 }
 .chart-picker {
@@ -67,14 +69,17 @@
 .chart-buttons button {
     padding: 9px 12px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     background: var(--field);
     font-size: 11px;
+}
+.chart-buttons button.selected:enabled {
+    box-shadow: var(--focus-glow);
 }
 .chart-buttons button.selected {
     border-color: var(--accent);
     color: var(--accent);
-    background: var(--soft-gradient);
+    background: var(--soft);
 }
 .chart-picker:disabled button {
     cursor: default;
@@ -140,8 +145,34 @@
 .song-search-panel {
     padding: 12px;
     border: 1px solid var(--line);
-    border-radius: 7px;
-    margin-top: 8px;
+    border-radius: var(--control-radius);
+    margin-top: 12px;
+}
+.song-search-panel > label {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+.song-search-panel input[type='search'] {
+    font-size: 14px;
+    min-height: 40px;
+}
+.song-search-panel input::-webkit-search-cancel-button {
+    appearance: none;
+}
+.song-options button:last-child {
+    border-bottom: 0;
+}
+.song-options button:focus-visible {
+    outline-offset: -3px;
+}
+.song-options .form-note {
+    margin: 0;
+}
+@media (--mobile) {
+    .song-search-panel input[type='search'] {
+        min-height: 44px;
+        font-size: 16px;
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     .song-picker-toggle > svg {

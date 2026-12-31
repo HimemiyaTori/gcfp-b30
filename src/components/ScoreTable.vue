@@ -315,18 +315,20 @@ async function changePage(page: number) {
                     <span v-if="isPlayedChart(s) && s.correctedAt">{{ t('table.corrected') }}</span>
                     <span v-if="deletable && isPlayedChart(s) && s.maxChain !== undefined">Max Chain {{ s.maxChain }}</span>
                 </div>
-                <div v-if="isPlayedChart(s) && !deletable" v-show="expandedRow === rowDomKey(s)" :id="rowDetailsId(s)" class="score-card-details">
-                    <div class="score-card-detail-copy">
-                        <span v-if="!hideSongWhenNarrow" class="score-card-artist">{{ t('table.artist', { artist: s.artist }) }}</span>
-                        <span v-if="s.maxChain !== undefined">Max Chain {{ s.maxChain }}</span>
-                        <span v-if="timeKey === 'updatedAt' && rowTime(s) !== undefined">
-                            {{ t('table.updatedAt') }}
-                            <time :datetime="new Date(rowTime(s)!).toISOString()">{{ formatDate(rowTime(s)!) }} {{ formatters.time.format(rowTime(s)!) }}</time>
-                        </span>
+                <div v-if="isPlayedChart(s) && !deletable" :id="rowDetailsId(s)" class="score-card-expand" :inert="expandedRow !== rowDomKey(s)">
+                    <div class="score-card-details">
+                        <div class="score-card-detail-copy">
+                            <span v-if="!hideSongWhenNarrow" class="score-card-artist">{{ t('table.artist', { artist: s.artist }) }}</span>
+                            <span v-if="s.maxChain !== undefined">Max Chain {{ s.maxChain }}</span>
+                            <span v-if="timeKey === 'updatedAt' && rowTime(s) !== undefined">
+                                {{ t('table.updatedAt') }}
+                                <time :datetime="new Date(rowTime(s)!).toISOString()">{{ formatDate(rowTime(s)!) }} {{ formatters.time.format(rowTime(s)!) }}</time>
+                            </span>
+                        </div>
+                        <button type="button" class="score-card-view" @click="selectSong(s, $event)">
+                            <Info :size="16" />{{ t('table.viewDetails') }}
+                        </button>
                     </div>
-                    <button type="button" class="score-card-view" @click="selectSong(s, $event)">
-                        <Info :size="16" />{{ t('table.viewDetails') }}
-                    </button>
                 </div>
             </li>
         </ul>

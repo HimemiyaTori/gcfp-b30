@@ -56,7 +56,7 @@ function pick(event: PointerEvent) {
 </script>
 <template>
     <section class="panel rating-trend" :aria-label="t('trend.region')">
-        <div class="section-title between"><div><h2>{{ t('trend.title') }} <small>{{ mode }}</small></h2></div><div class="segmented" role="group" :aria-label="t('trend.grain')"><button v-for="key in ['day', 'month', 'year'] as const" :key="key" :aria-pressed="grain === key" :class="{ selected: grain === key }" @click="grain = key">{{ t(`trend.grains.${key}`) }}</button></div></div>
+        <div class="section-title between"><div><h2>{{ t('trend.title') }} <small>{{ mode }}</small></h2></div><div class="segmented segmented-slider trend-grain" role="group" :aria-label="t('trend.grain')"><button v-for="key in ['day', 'month', 'year'] as const" :key="key" :aria-pressed="grain === key" :class="{ selected: grain === key }" @click="grain = key">{{ t(`trend.grains.${key}`) }}</button></div></div>
         <template v-if="points.length && focus">
             <p class="trend-value" aria-live="polite">{{ label(focus.time) }} · {{ focus.rating.toFixed(2) }} RT</p>
             <svg ref="canvas" :viewBox="`0 0 ${width} 245`" role="img" :aria-label="t('trend.chart', { mode, count: points.length }, points.length)" @pointermove="pick" @pointerdown="pick">
@@ -71,6 +71,8 @@ function pick(event: PointerEvent) {
 </template>
 <style scoped>
 .rating-trend { margin-bottom: 24px; }
+.rating-trend .section-title { flex-wrap: wrap; gap: 10px; }
+.trend-grain { --columns: 3; }
 .rating-trend h2 small { font-size: 12px; color: var(--muted); }
 .rating-trend svg { width: calc(100% - 24px); margin: 0 12px 16px; display: block; color: var(--accent); touch-action: pan-y; }
 .rating-trend svg text { fill: var(--muted); font-size: 13px; }

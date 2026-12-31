@@ -47,8 +47,10 @@
     font-size: 12px;
     color: var(--accent);
 }
-button.recognition-toast-open:hover .recognition-toast-link {
-    text-decoration: underline;
+@media (hover: hover) {
+    button.recognition-toast-open:hover .recognition-toast-link {
+        text-decoration: underline;
+    }
 }
 .toast > svg,
 .toast .icon-button {

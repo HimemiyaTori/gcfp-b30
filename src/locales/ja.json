@@ -179,6 +179,7 @@
         "remove": "絞り込みを解除：{label}",
         "clear": "絞り込みをクリア",
         "searchPlaceholder": "曲名検索",
+        "clearSearch": "検索をクリア",
         "search": "スコアを検索",
         "category": "ジャンルで絞り込み",
         "allCategories": "すべてのジャンル",

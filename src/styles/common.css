@@ -8,13 +8,15 @@
     justify-content: center;
     width: 31px;
     height: 31px;
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     background: transparent;
     color: var(--muted);
 }
-.icon-button:hover {
-    background: var(--soft);
-    color: var(--accent);
+@media (hover: hover) {
+    .icon-button:enabled:hover {
+        background: var(--soft);
+        color: var(--accent);
+    }
 }
 .eyebrow {
     color: var(--accent);
@@ -46,8 +48,10 @@
     padding: 0;
     white-space: nowrap;
 }
-.text-link:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .text-link:not(:disabled):hover {
+        text-decoration: underline;
+    }
 }
 .panel {
     border: 1px solid var(--line);
@@ -74,12 +78,41 @@
     justify-content: center;
     gap: 8px;
     padding: 11px 18px;
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     font-size: 13px;
-    transition: filter 0.2s;
 }
-.button:hover {
-    filter: brightness(1.08);
+.button, .icon-button, .segmented button, .ui-language-options button,
+.table-pagination button, .sort-button, .filter-chip, .filter-toggle,
+.chart-buttons button, .song-options button, .score-card-view,
+.mode-rating-card, .scores-scope-hint, .import-thumb {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+        box-shadow 180ms ease, filter 150ms ease, scale 100ms ease;
+}
+:is(.button, .icon-button, .chart-buttons button, .filter-chip, .table-pagination button):enabled:active {
+    scale: .97;
+}
+@media (hover: hover) {
+    .button:enabled:hover {
+        filter: brightness(1.06);
+    }
+    .secondary:enabled:hover,
+    .chart-buttons button:enabled:not(.selected):hover,
+    .theme-options button:enabled:not(.selected):hover {
+        border-color: var(--accent);
+    }
+    .song-options button:enabled:not(.selected):hover {
+        background-color: var(--field);
+    }
+    .segmented button:enabled:not(.selected):hover,
+    .import-result.previewable:not(.current):hover,
+    .score-card-view:enabled:hover {
+        color: var(--accent);
+        background-color: var(--soft);
+    }
+    .mode-rating-card:not(.selected):hover {
+        border-color: #5864aa80;
+        box-shadow: 0 3px 12px #5864aa26;
+    }
 }
 .primary {
     background: var(--brand-gradient);
@@ -109,7 +142,12 @@
     padding: 4px;
     background: var(--field);
     border: 1px solid var(--line);
-    border-radius: 7px;
+    border-radius: var(--control-radius);
+}
+.segmented-slider {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
 }
 .segmented button {
     padding: 9px 19px;

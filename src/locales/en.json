@@ -179,6 +179,7 @@
         "remove": "Remove filter: {label}",
         "clear": "Clear filters",
         "searchPlaceholder": "Search",
+        "clearSearch": "Clear search",
         "search": "Search scores",
         "category": "Filter by category",
         "allCategories": "All categories",

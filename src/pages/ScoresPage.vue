@@ -35,7 +35,7 @@ watch([filters, showAll], () => { page.value = 1 }, { deep: true })
 
 <template>
     <section class="panel">
-        <div class="section-title between scores-heading" :class="{ 'scores-all': showAll }">
+        <div class="section-title between filter-heading scores-heading" :class="{ 'scores-all': showAll }">
             <button
                 type="button"
                 class="scores-scope-hit"
@@ -43,16 +43,16 @@ watch([filters, showAll], () => { page.value = 1 }, { deep: true })
                 :aria-label="t('scores.scopeToggle', { current: showAll ? t('scores.all') : t('scores.played'), next: showAll ? t('scores.played') : t('scores.all') })"
                 @click="showAll = !showAll"
             ></button>
-            <div class="row gap-2">
+            <div class="row gap-2 scores-heading-title">
                 <ListMusic :size="18" />
                 <h2>{{ t('scores.title') }}</h2>
+                <span class="count-badge">{{ countLabel }}</span>
             </div>
             <div class="row gap-2 scores-heading-tools">
-                <div class="segmented compact" role="group" :aria-label="t('scores.scope')">
+                <div class="segmented compact segmented-slider" role="group" :aria-label="t('scores.scope')">
                     <button type="button" :class="{ selected: !showAll }" :aria-pressed="!showAll" @click="showAll = false">{{ t('scores.played') }}</button>
                     <button type="button" :class="{ selected: showAll }" :aria-pressed="showAll" @click="showAll = true">{{ t('scores.all') }}</button>
                 </div>
-                <span class="count-badge">{{ countLabel }}</span>
                 <span class="scores-scope-hint" aria-hidden="true"><ArrowLeftRight :size="13" /></span>
             </div>
         </div>

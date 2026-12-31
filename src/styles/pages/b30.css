@@ -17,7 +17,8 @@
 .mode-rating-card {
     width: 100%;
     text-align: left;
-    border: 2px solid transparent;
+    border: 1px solid transparent;
+    border-radius: var(--control-radius);
     cursor: pointer;
     font: inherit;
     background: linear-gradient(120deg, #b9dfff, #d6e7ff);
@@ -26,12 +27,12 @@
     background: linear-gradient(120deg, #e0d5ff, #ffd6e8);
 }
 .mode-rating-card.selected {
-    border-color: #5864aa;
-    box-shadow: 0 0 0 3px #858cce26;
+    border-color: var(--accent);
+    box-shadow: var(--focus-glow);
 }
 .mode-rating-card:focus-visible {
-    outline: 3px solid #5864aa;
-    outline-offset: 4px;
+    outline: 1px solid #5864aa;
+    outline-offset: 2px;
 }
 .mode-rating-card .metric-bottom {
     gap: 12px;

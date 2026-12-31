@@ -94,13 +94,13 @@
     margin: 0 22px;
     background: var(--field);
     border: 1px dashed #bdd2eb;
-    border-radius: 8px;
+    border-radius: var(--control-radius);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
     padding: 26px 20px 24px;
-    transition: background 0.2s;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     cursor: pointer;
     text-align: center;
 }
@@ -108,12 +108,10 @@
     background: var(--soft);
     border-color: var(--accent);
 }
-.drop-zone:hover {
-    border-color: var(--accent);
-}
-.drop-zone:focus-within {
-    outline: 3px solid #68bce9;
-    outline-offset: 3px;
+@media (hover: hover) {
+    .drop-zone:hover {
+        border-color: var(--accent);
+    }
 }
 .drop-zone-input {
     position: absolute;

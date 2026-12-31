@@ -63,7 +63,7 @@ try {
     await page.getByLabel('等级下限', { exact: true }).fill('1')
     await page.getByRole('textbox', { name: '搜索成绩', exact: true }).fill('Idol')
     await page.getByRole('button', { name: '筛选 · 3', exact: true }).click()
-    assert.equal(await page.getByLabel('筛选难度', { exact: true }).isVisible(), false)
+    await page.getByLabel('筛选难度', { exact: true }).waitFor({ state: 'hidden' })
     assert.equal(await cards.count(), 1)
     await page.getByRole('button', { name: '清除筛选：HARD', exact: true }).click()
     await page.getByRole('button', { name: '筛选 · 2', exact: true }).waitFor()
@@ -73,6 +73,11 @@ try {
     await page.getByRole('button', { name: '清除筛选', exact: true }).click()
     assert.equal(await page.getByRole('textbox', { name: '搜索成绩', exact: true }).inputValue(), 'Idol')
     assert.equal(await cards.count(), 4)
+    await page.getByRole('button', { name: '清空搜索', exact: true }).click()
+    const search = page.getByRole('textbox', { name: '搜索成绩', exact: true })
+    assert.equal(await search.inputValue(), '')
+    assert.equal(await cards.count(), 30)
+    await search.fill('Idol')
 
     // 手机编辑后保存到浏览器，更多信息显示补录的 Max Chain
     await cards.first().getByRole('button', { name: '编辑成绩', exact: true }).click()

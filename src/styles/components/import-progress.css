@@ -108,6 +108,7 @@
     font-size: 12px;
 }
 .import-result.previewable {
+    transition: background-color 150ms ease;
     cursor: pointer;
 }
 .import-result.current {

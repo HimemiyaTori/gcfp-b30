@@ -54,7 +54,7 @@ const { t } = useI18n()
                 <p>{{ t('settings.uiLanguageDescription') }}</p>
             </div>
             <div
-                class="segmented ui-settings-options language-slider"
+                class="segmented ui-settings-options segmented-slider"
                 role="group"
                 :aria-label="t('settings.uiLanguage')"
             >
@@ -94,7 +94,7 @@ const { t } = useI18n()
                 <h3>{{ t('settings.songLanguage') }}</h3>
                 <p>{{ t('settings.songLanguageDescription') }}</p>
             </div>
-            <div class="segmented language-slider">
+            <div class="segmented segmented-slider">
                 <button
                     :class="{ selected: songLanguage === 'ja' }"
                     :aria-pressed="songLanguage === 'ja'"

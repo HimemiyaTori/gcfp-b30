@@ -1,10 +1,12 @@
 /* 成绩页面标题与谱面范围切换 */
-.scores-heading,
-.scores-heading-tools {
+.scores-heading {
     flex-wrap: wrap;
 }
+.scores-heading-title h2 {
+    white-space: nowrap;
+}
 .scores-heading-tools {
-    justify-content: flex-end;
+    margin-left: auto;
 }
 .scores-scope-hit,
 .scores-scope-hint {
@@ -14,14 +16,10 @@
     .scores-heading {
         position: relative;
         gap: 8px;
-        padding-inline: 16px;
     }
-    .scores-heading > .row h2 {
-        white-space: nowrap;
-    }
-    .scores-heading-tools {
-        margin-left: auto;
-        gap: 6px;
+    .scores-heading-title {
+        flex: 1;
+        min-width: 0;
     }
     .scores-heading .segmented {
         display: none;
@@ -58,6 +56,8 @@
         background: var(--soft);
     }
     .scores-heading .count-badge {
+        text-wrap: balance;
+        word-break: keep-all;
         overflow-wrap: anywhere;
     }
 }

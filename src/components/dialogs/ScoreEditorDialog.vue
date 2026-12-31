@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, X } from 'lucide-vue-next'
+import { Check, ChevronDown, Search, X } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SongCover from '../SongCover.vue'
@@ -245,14 +245,27 @@ defineExpose({ open, openChart })
                     id="song-search-panel"
                     class="song-search-panel"
                 >
-                    <label
-                        >{{ t('editor.searchSong') }}<input
+                    <label for="song-search-input">{{ t('editor.searchSong') }}</label>
+                    <div class="search-field" :class="{ active: songQuery.trim() }">
+                        <Search :size="17" aria-hidden="true" />
+                        <input
+                            id="song-search-input"
                             ref="songSearchInput"
                             v-model="songQuery"
                             type="search"
                             @keydown.enter="selectFirstMatch"
                             :placeholder="t('editor.searchPlaceholder')"
-                    /></label>
+                        />
+                        <button
+                            v-if="songQuery"
+                            type="button"
+                            class="icon-button search-clear"
+                            :aria-label="t('filters.clearSearch')"
+                            @click="songQuery = ''; songSearchInput?.focus()"
+                        >
+                            <X :size="16" />
+                        </button>
+                    </div>
                     <div class="song-options" :aria-label="t('editor.searchResults')">
                         <button
                             v-for="song in filteredSongs"

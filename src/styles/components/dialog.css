@@ -10,6 +10,29 @@
     border-radius: 13px;
     padding: 28px;
     box-shadow: 0 25px 100px #0002;
+    --scroll-thumb: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+:is(.editor-dialog, .editor-dialog *)::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+:is(.editor-dialog, .editor-dialog *)::-webkit-scrollbar-track {
+    margin: 10px;
+}
+:is(.editor-dialog, .editor-dialog *)::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 10px;
+}
+:is(.editor-dialog, .editor-dialog *)::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+}
+@supports not selector(::-webkit-scrollbar) {
+    :is(.editor-dialog, .editor-dialog *) {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+    }
 }
 .editor-dialog::backdrop {
     background: #13182d66;
@@ -100,7 +123,4 @@
     .editor-dialog {
         padding: 20px;
     }
-}
-.editor-dialog input[type='search'] {
-    font-size: 13px;
 }

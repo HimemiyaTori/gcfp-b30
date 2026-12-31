@@ -26,6 +26,12 @@
     );
     --soft: #eaf5ff;
     --field: #f8f9fd;
+    --control-radius: 10px;
+    /* 外扩 1px 加粗高亮边框，保持控件尺寸和内容位置不变 */
+    --focus-glow:
+        0 0 0 1px var(--accent),
+        0 0 4px color-mix(in srgb, var(--accent) 24%, transparent),
+        0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
     --shadow: 0 3px 14px #2935621f;
 }
 :root.dark {
@@ -79,10 +85,10 @@ button:disabled {
 }
 button:focus-visible,
 a:focus-visible,
-input:focus-visible,
-select:focus-visible {
-    outline: 3px solid #68bce9;
-    outline-offset: 4px;
+input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    box-shadow: var(--focus-glow);
 }
 h1,
 h2,
@@ -113,9 +119,37 @@ select {
     color: var(--text);
     background: var(--field);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     padding: 11px 12px;
     font-size: 13px;
+}
+/* 组合输入框由外层统一显示焦点 */
+:where(input, select, textarea, .search-field, .level-range) {
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+input:not(
+        [type='checkbox'],
+        [type='file'],
+        .search-field input,
+        .level-range input
+    ):focus,
+select:focus,
+textarea:focus,
+.search-field:focus-within,
+.level-range:focus-within,
+.drop-zone:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--focus-glow);
+}
+input:not([type='checkbox']):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 0;
 }
 input::placeholder {
     color: var(--muted);
