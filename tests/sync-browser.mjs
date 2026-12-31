@@ -104,6 +104,15 @@ async function sync(page) {
     await complete
     await page.getByText(/上次同步/).waitFor()
 }
+async function clearCloud(page) {
+    await go(page, 'settings')
+    await button(page, '清空云端成绩').click()
+    const dialog = page.getByRole('dialog', { name: '清空云端成绩', exact: true })
+    await button(dialog, '确认清空全部成绩').click()
+    // 上一次成功提示可能仍在显示，先等本次清空完成并关闭弹窗
+    await dialog.waitFor({ state: 'hidden' })
+    await page.getByText('已清空云端和本机成绩。').waitFor()
+}
 try {
     await app.device().register(email)
     await app.device().register(other)
@@ -220,10 +229,7 @@ try {
     await login(e, email, '保留本地')
     await sync(b)
     await expectScore(b, 960000)
-    await go(b, 'settings')
-    await button(b, '清空云端成绩').click()
-    await button(b, '确认清空全部成绩').click()
-    await b.getByText('已清空云端和本机成绩。').waitFor()
+    await clearCloud(b)
     await sync(a)
     await go(a, 'scores')
     await a.locator('.table-scroll').first().waitFor()
@@ -257,10 +263,7 @@ try {
     await expectScore(b, 1000000)
 
     // 云端已提交但回执丢失，另一台设备清空后不能自动复活旧成绩
-    await go(b, 'settings')
-    await button(b, '清空云端成绩').click()
-    await button(b, '确认清空全部成绩').click()
-    await b.getByText('已清空云端和本机成绩。').waitFor()
+    await clearCloud(b)
     await sync(c)
     let delivered
     const sent = new Promise((resolve) => {
@@ -281,10 +284,7 @@ try {
     await c.context().setOffline(true)
     await sync(b)
     await expectScore(b, 945000)
-    await go(b, 'settings')
-    await button(b, '清空云端成绩').click()
-    await button(b, '确认清空全部成绩').click()
-    await b.getByText('已清空云端和本机成绩。').waitFor()
+    await clearCloud(b)
     await c.unroute('**/api/sync/mutations')
     await c.context().setOffline(false)
     await c.getByText('仅本机', { exact: true }).first().waitFor()

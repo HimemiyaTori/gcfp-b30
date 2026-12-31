@@ -22,7 +22,7 @@ export function exclusive<T>(work: () => Promise<T>, signal?: AbortSignal) {
     return navigator.locks ? navigator.locks.request(lock, { signal }, work) : work()
 }
 function schedule(delay = 450) {
-    if (incompatible || document.hidden || !siteAccount.authenticated || sync.choosing) return
+    if (!navigator.onLine || incompatible || document.hidden || !siteAccount.authenticated || sync.choosing) return
     clearTimeout(timer)
     timer = window.setTimeout(() => void synchronize(), Math.max(delay, retryAt - Date.now()))
 }
@@ -110,7 +110,12 @@ export function startSync(task: SyncTask) {
         else schedule(0)
     })
     window.addEventListener('pagehide', () => active?.abort())
-    window.addEventListener('online', () => schedule(0))
+    window.addEventListener('offline', () => clearTimeout(timer))
+    window.addEventListener('online', () => {
+        // 只解除断网造成的退避，保留服务端限流和其他错误的重试期限
+        if (sync.error === 'network_error') retryAt = failures = 0
+        schedule(0)
+    })
     window.addEventListener('scores-written', () => {
         if (document.hidden) channel?.postMessage({ written: true })
         else schedule()
