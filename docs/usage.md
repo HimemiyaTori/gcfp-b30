@@ -42,7 +42,7 @@ yarn build
 
 曲库位于 `src/data/songs.json`，模型及展示 helper 位于 `src/core/song/`，搜索位于 `src/core/search/`。Song ID 分配后不变，Chart ID 为 `{songId}-{mode}-{difficulty}`；不得因排序、改名或下架重新分配／删除 ID。分类字段使用 genre；英文缺失回退日文，歌手可选。封面只维护 coverSourceUrl，不再保存本地封面路径。
 
-曲库 134–136 号曲目共 24 张谱面的音符、连击和特殊音符统计原先全部为 0，暂按未收录处理，使用 `null`。手动录入和 Excel 对未知连击上限使用 2000，已收录的谱面按实际 combo 限制。用户填入的 0 连击仍保留，留空表示未知。补齐数据时同步更新曲库版本，账号版前端与 Worker 使用同一版本。
+曲库 134–136 号曲目共 24 张谱面的音符、连击和特殊音符统计已于 2027-01-01 按 groovecoaster.link 补齐（此前数据源为全 0 占位、暂按未收录使用 `null`），全库音符构成已无 `null` 残留，只剩 HARD／MASTER 的 BASIC `special` 无数据源留空。后续新曲若数据源物量为 0，仍按未收录处理，使用 `null`，不要把 0 占位抄进曲库。手动录入和 Excel 对未知连击上限使用 2000，已收录的谱面按实际 combo 限制。用户填入的 0 连击仍保留，留空表示未知。补齐数据时同步更新曲库版本，账号版前端与 Worker 使用同一版本。
 
 BASIC 谱面的物量构成可由同曲同难度的 ADVANCED 谱面推导：BASIC 与 ADVANCED 节奏相同，ADVANCED 独有的 dual 与左右指定音符在 BASIC 中合并为基础类型，即 BASIC 的 `circle = circle + advCircle + leftRightCircle`、`hold = hold + advHold`、`arrow = arrow + advArrow + leftRightArrow`（等号右侧均为 ADVANCED 字段），`square` 两模式相同。推导结果可作录入校验：四项之和应等于 BASIC 谱面的 `note`。该关系已对其余 128 首共 512 张 BASIC 谱面逐张验证全部成立；外部数据源缺少 BASIC 构成而 ADVANCED 构成完整时，可按此推导补录。`special` 不适用此物量推导：但 EASY／NORMAL 的 BASIC 与 ADVANCED 对应谱面 `special` 值一致。HARD／MASTER 的 BASIC 值常小于 ADVANCED 且差值无规律，缺失时保留 null。
 
